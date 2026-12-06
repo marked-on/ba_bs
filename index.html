@@ -1,1025 +1,2993 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Berita Acara Broken Stock</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://apis.google.com/js/api.js"></script>
-<script src="https://accounts.google.com/gsi/client"></script>
-<style>
-  :root{
-    --primary:#0d6efd; --success:#198754; --danger:#dc3545; --warning:#ffc107;
-    --dark:#212529; --light:#f8f9fa; --border:#dee2e6; --radius:10px;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:#eef1f5; color:var(--dark); padding-bottom:120px;}
-  .app-header{
-    position:sticky; top:0; z-index:1000; background:#fff; padding:8px 12px;
-    display:flex; align-items:center; justify-content:space-between;
-    box-shadow:0 2px 6px rgba(0,0,0,.08); border-bottom:3px solid var(--primary);
-  }
-  .logo-box{display:flex; align-items:center; gap:8px;}
-  .logo-box img{height:40px; width:auto; border-radius:6px;}
-  .logo-box h1{font-size:15px; margin:0; line-height:1.1;}
-  .logo-box small{font-size:10px; color:#6c757d;}
-  .clock-box{text-align:right; font-size:12px; line-height:1.3;}
-  .clock-box .jam{font-size:16px; font-weight:700; color:var(--primary); font-variant-numeric:tabular-nums;}
-  .container{max-width:640px; margin:0 auto; padding:12px;}
-  .card{background:#fff; border-radius:var(--radius); padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
-  .card h3{margin:0 0 10px; font-size:14px; color:var(--primary); display:flex; align-items:center; gap:6px;}
-  label{display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#495057;}
-  input,select,textarea{
-    width:100%; padding:10px 12px; font-size:15px; border:1.5px solid var(--border);
-    border-radius:8px; background:#fff; outline:none; transition:.2s;
-  }
-  input:focus,select:focus,textarea:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(13,110,253,.15);}
-  .row{display:flex; gap:8px;}
-  .row > *{flex:1;}
-  .btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    padding:11px 16px; font-size:14px; font-weight:600; border:none; border-radius:8px;
-    cursor:pointer; transition:transform .08s, filter .2s; width:100%;
-  }
-  .btn:active{transform:scale(.97);}
-  .btn-primary{background:var(--primary); color:#fff;}
-  .btn-success{background:var(--success); color:#fff;}
-  .btn-danger{background:var(--danger); color:#fff;}
-  .btn-warning{background:var(--warning); color:#212529;}
-  .btn-outline{background:#fff; color:var(--primary); border:1.5px solid var(--primary);}
-  .btn-sm{padding:8px 10px; font-size:12px;}
-  .btn:disabled{opacity:.5; cursor:not-allowed;}
-  .cam-wrap{
-    position:relative; background:#000; border-radius:var(--radius); overflow:hidden;
-    aspect-ratio:4/3; display:none; margin-bottom:10px;
-  }
-  .cam-wrap.active{display:block;}
-  #video{width:100%; height:100%; object-fit:cover;}
-  #overlayCanvas{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
-  .cam-controls{display:flex; gap:6px; margin-bottom:8px;}
-  .cam-controls .btn{flex:1;}
-  #scannerBox{display:none; margin-bottom:10px;}
-  .result-item{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:8px 10px; background:var(--light); border-radius:8px; margin-bottom:6px; font-size:13px;
-  }
-  .result-item .info{flex:1; min-width:0;}
-  .result-item .info strong{display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .result-item .info small{color:#6c757d; font-size:11px;}
-  .result-item .del{color:var(--danger); background:none; border:none; font-size:16px; padding:4px 8px; cursor:pointer;}
-  .badge{font-size:10px; padding:2px 6px; border-radius:4px; background:var(--primary); color:#fff; font-weight:600;}
-  .badge.pending{background:var(--warning); color:#212529;}
-  .badge.synced{background:var(--success);}
-  .sync-indicator{position:fixed; top:60px; right:12px; z-index:999; font-size:11px; padding:4px 8px; border-radius:20px; background:var(--danger); color:#fff; font-weight:600;}
-  .sync-indicator.online{background:var(--success);}
-  .toast{
-    position:fixed; bottom:130px; left:50%; transform:translateX(-50%);
-    background:rgba(33,37,41,.95); color:#fff; padding:10px 18px; border-radius:24px;
-    font-size:13px; z-index:2000; opacity:0; transition:.3s; pointer-events:none; max-width:90%;
-    text-align:center;
-  }
-  .toast.show{opacity:1;}
-  .login-screen{
-    position:fixed; inset:0; z-index:5000; background:linear-gradient(135deg,#0d6efd,#0a58ca);
-    display:flex; align-items:center; justify-content:center; padding:20px;
-  }
-  .login-card{background:#fff; border-radius:16px; padding:24px; width:100%; max-width:360px; text-align:center;}
-  .login-card img{height:60px; margin-bottom:12px;}
-  .login-card h2{font-size:18px; margin:0 0 4px;}
-  .login-card p{font-size:12px; color:#6c757d; margin:0 0 18px;}
-  .login-card input{margin-bottom:10px; text-align:center;}
-  .hidden{display:none !important;}
-  .thumb{width:48px; height:48px; object-fit:cover; border-radius:6px; margin-right:8px;}
-  .section-title{font-size:12px; font-weight:700; text-transform:uppercase; color:#6c757d; margin:14px 0 6px; letter-spacing:.5px;}
-  .qty-group{display:flex; align-items:center; gap:6px;}
-  .qty-group input{text-align:center; flex:1;}
-  .qty-unit{font-size:12px; font-weight:700; color:var(--primary); min-width:42px; text-align:center;}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Berita Acara Broken Stock (BABS) - Mobile Retail System</title>
 
-  /* ===== Footer ===== */
-  .social-footer-container{
-    position:fixed; bottom:0; left:0; right:0; z-index:900;
-    background:linear-gradient(135deg,#1a1a2e,#16213e);
-    padding:10px 8px 8px; box-shadow:0 -3px 12px rgba(0,0,0,.25);
-  }
-  .social-footer-bar{
-    display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;
-  }
-  .social-icon{
-    position:relative; width:36px; height:36px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:15px; text-decoration:none;
-    transition:transform .2s, box-shadow .2s;
-  }
-  .social-icon:active{transform:scale(.9);}
-  .social-icon.linkedin{background:#0a66c2;}
-  .social-icon.facebook{background:#1877f2;}
-  .social-icon.instagram{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);}
-  .social-icon.whatsapp{background:#25d366;}
-  .social-icon.shopee{background:#ee4d2d;}
-  .social-icon.tiktok{background:#000;}
-  .social-icon .tooltip{
-    position:absolute; bottom:110%; left:50%; transform:translateX(-50%);
-    background:#000; color:#fff; font-size:10px; padding:3px 7px; border-radius:4px;
-    white-space:nowrap; opacity:0; pointer-events:none; transition:.2s;
-  }
-  .social-icon:hover .tooltip{opacity:1;}
-  .footer-credits{text-align:center; color:#aab; font-size:10px; line-height:1.4;}
-  .footer-credits strong{color:#fff;}
-  .footer-credits .mt-1\.5{margin-top:2px; font-size:9px; color:#889;}
-</style>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6.5.1 (Sesuai permintaan footer & ikon UI) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Libraries untuk Barcode Scanner, PDF, Excel, dan ZIP -->
+  <script src="https://unpkg.com/@zxing/library@0.21.2/umd/index.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+
+    /* Animasi garis laser scanner */
+    @keyframes scanLine {
+      0% { top: 12%; opacity: 0.4; }
+      50% { top: 84%; opacity: 1; }
+      100% { top: 12%; opacity: 0.4; }
+    }
+    .scanner-laser {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #ef4444, #f97316, #ef4444, transparent);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+      animation: scanLine 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Styling tombol sentuh elegan */
+    .btn-touch {
+      min-height: 44px;
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .btn-touch:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom Range Slider untuk Kecerahan & Ketajaman Kamera */
+    input[type="range"].cam-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+    }
+    input[type="range"].cam-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    /* =========================================================
+       FOOTER STYLING (Sesuai Struktur Elegan yang Diminta User)
+       ========================================================= */
+    .social-footer-container {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      padding: 28px 16px 32px;
+      margin-top: 32px;
+      border-top: 3px solid #10b981;
+      text-align: center;
+      position: relative;
+    }
+
+    .social-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .social-icon {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .social-icon:hover {
+      transform: translateY(-5px) scale(1.06);
+      color: #ffffff;
+    }
+
+    .social-icon.linkedin:hover { background: #0a66c2; border-color: #0a66c2; box-shadow: 0 8px 18px rgba(10, 102, 194, 0.45); }
+    .social-icon.facebook:hover { background: #1877f2; border-color: #1877f2; box-shadow: 0 8px 18px rgba(24, 119, 242, 0.45); }
+    .social-icon.instagram:hover { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); border-color: transparent; box-shadow: 0 8px 18px rgba(220, 39, 67, 0.45); }
+    .social-icon.whatsapp:hover { background: #25d366; border-color: #25d366; box-shadow: 0 8px 18px rgba(37, 211, 102, 0.45); }
+    .social-icon.shopee:hover { background: #ee4d2d; border-color: #ee4d2d; box-shadow: 0 8px 18px rgba(238, 77, 45, 0.45); }
+    .social-icon.tiktok:hover { background: #000000; border-color: #25f4ee; box-shadow: 0 8px 18px rgba(37, 244, 238, 0.35); }
+
+    .social-icon .tooltip {
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: all 0.2s ease;
+      z-index: 30;
+    }
+
+    .social-icon:hover .tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-credits {
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    .footer-credits strong {
+      color: #34d399;
+      font-weight: 700;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<!-- ================= LOGIN ================= -->
-<div id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <img id="loginLogo" src="https://via.placeholder.com/120x60/0d6efd/ffffff?text=LOGO" alt="Logo">
-    <h2>Berita Acara Broken Stock</h2>
-    <p>Silakan login untuk melanjutkan</p>
-    <input id="loginUser" type="text" placeholder="Kode User" autocomplete="username">
-    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
-    <button class="btn btn-primary" id="btnLogin"><i class="fas fa-sign-in-alt"></i> Login</button>
-    <p style="margin-top:14px; font-size:10px;">© 2026 Andrew Dwiranto</p>
-  </div>
-</div>
+  <!-- =====================================================================
+       TOAST / MESSAGE BOX NOTIFICATION (Pengganti alert() / confirm())
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
 
-<!-- ================= APP ================= -->
-<div id="app" class="hidden">
-
-  <!-- HEADER -->
-  <header class="app-header">
-    <div class="logo-box">
-      <img id="appLogo" src="https://via.placeholder.com/80x40/0d6efd/ffffff?text=LOGO" alt="Logo">
-      <div>
-        <h1>Berita Acara BS</h1>
-        <small id="storeName">-</small>
+  <!-- =====================================================================
+       MODAL KONFIRMASI CUSTOM (Tanpa window.confirm)
+       ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[95] bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="confirmIcon" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirmTitle" class="font-bold text-slate-800 text-base">Konfirmasi Tindakan</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+      <div class="flex gap-2.5 justify-end">
+        <button id="confirmCancelBtn" class="btn-touch px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Batal</button>
+        <button id="confirmOkBtn" class="btn-touch px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm">Ya, Lanjutkan</button>
       </div>
     </div>
-    <div class="clock-box">
-      <div class="jam" id="clockTime">00:00:00</div>
-      <div id="clockDate">--/--/----</div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL PREVIEW FOTO WATERMARK FULLSCREEN
+       ===================================================================== -->
+  <div id="photoPreviewModal" class="fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-sm hidden flex-col items-center justify-center p-3">
+    <div class="w-full max-w-lg bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-800 border-b border-slate-700">
+        <span class="text-white font-bold text-sm flex items-center gap-2">
+          <i class="fas fa-image text-emerald-400"></i> Preview Bukti Foto Watermark
+        </span>
+        <button onclick="closePhotoModal()" class="w-9 h-9 rounded-xl bg-slate-700 text-slate-200 hover:bg-rose-600 hover:text-white flex items-center justify-center">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-black flex items-center justify-center max-h-[68vh] overflow-auto">
+        <img id="modalPreviewImg" src="" alt="Bukti BS Watermark" class="max-w-full max-h-[62vh] rounded-xl object-contain" />
+      </div>
+      <div class="p-3 bg-slate-800 flex gap-2 justify-between items-center">
+        <span id="modalPhotoFilename" class="text-xs text-slate-300 font-mono truncate max-w-[55%]">bukti_bs.jpg</span>
+        <button id="modalDownloadJpgBtn" class="btn-touch px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-2 shadow">
+          <i class="fas fa-download"></i> Download JPG Watermark
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       HEADER UTAMA (Sticky Top: Kiri Logo Custom/Default, Kanan Real-Time Clock)
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Bagian Kiri Atas: Logo Aplikasi (Bisa diklik untuk upload/ganti logo & tersimpan di IndexedDB) -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <label for="logoUploadInput" title="Klik untuk ganti logo aplikasi" class="relative group cursor-pointer shrink-0">
+          <div id="headerLogoContainer" class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md overflow-hidden border-2 border-emerald-500">
+            <!-- Default SVG Logo Retail Modern (akan diganti otomatis jika user mengunggah gambar logo) -->
+            <img id="headerLogoImg" src="" alt="Logo BABS" class="w-full h-full object-contain hidden" />
+            <svg id="defaultLogoSvg" viewBox="0 0 64 64" class="w-full h-full">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#059669"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#logoGrad)"/>
+              <path d="M16 22h32l-3 24H19L16 22z" fill="#ffffff" fill-opacity="0.95"/>
+              <path d="M24 22v-4a8 8 0 0 1 16 0v4" stroke="#34d399" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M25 34l5 5 10-10" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center shadow border border-slate-900">
+            <i class="fas fa-camera"></i>
+          </span>
+        </label>
+        <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight text-white truncate">
+            Berita Acara Broken Stock
+          </h1>
+          <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+            <span id="storeBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <i class="fas fa-store text-[9px]"></i> <span id="headerStoreCode">AM024</span>
+            </span>
+            <span id="networkStatusBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian Kanan Atas: Penunjuk Waktu Real-Time -->
+      <div class="text-right shrink-0 bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
+        <div id="liveClockTime" class="font-mono text-sm sm:text-base font-bold text-emerald-400 leading-none tracking-tight">
+          00:00:00
+        </div>
+        <div id="liveClockDate" class="text-[10px] sm:text-[11px] text-slate-300 font-medium mt-1 leading-none">
+          Memuat tanggal...
+        </div>
+      </div>
     </div>
   </header>
 
-  <div class="sync-indicator" id="syncIndicator">OFFLINE</div>
-
-  <main class="container">
-
-    <!-- KAMERA -->
-    <div class="card">
-      <h3><i class="fas fa-camera"></i> Kamera</h3>
-      <div class="cam-controls">
-        <button class="btn btn-success btn-sm" id="btnCamOn"><i class="fas fa-video"></i> ON</button>
-        <button class="btn btn-danger btn-sm" id="btnCamOff"><i class="fas fa-video-slash"></i> OFF</button>
-        <button class="btn btn-primary btn-sm" id="btnScan"><i class="fas fa-barcode"></i> Scan</button>
-      </div>
-      <div class="cam-wrap" id="camWrap">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="overlayCanvas"></canvas>
-      </div>
-      <div id="scannerBox"></div>
-      <button class="btn btn-warning" id="btnCapture" disabled><i class="fas fa-camera-retro"></i> Ambil Foto</button>
-      <canvas id="photoCanvas" class="hidden"></canvas>
-    </div>
-
-    <!-- PENCARIAN PRODUK -->
-    <div class="card">
-      <h3><i class="fas fa-search"></i> Cari Produk</h3>
-      <input id="searchInput" type="text" placeholder="Ketik PLU / Barcode / Nama Produk..." autocomplete="off">
-      <div id="searchResults" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- DETAIL BS -->
-    <div class="card" id="detailCard" style="display:none;">
-      <h3><i class="fas fa-box-open"></i> Detail Broken Stock</h3>
-      <label>Produk</label>
-      <input id="prodName" type="text" readonly>
-      <div class="row" style="margin-top:8px;">
-        <div>
-          <label>PLU</label>
-          <input id="prodPlu" type="text" readonly>
+  <!-- =====================================================================
+       HALAMAN 1: LOGIN SCREEN (Autentikasi berdasarkan Master User)
+       ===================================================================== -->
+  <main id="loginSection" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-6 text-white text-center relative">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center border-2 border-emerald-400">
+          <img id="loginLogoImg" src="" alt="Logo" class="w-full h-full object-contain hidden" />
+          <i id="loginDefaultIcon" class="fas fa-boxes-packing text-3xl text-emerald-600"></i>
         </div>
-        <div>
-          <label>Planogram</label>
-          <input id="prodPlano" type="text" readonly>
+        <h2 class="text-xl font-extrabold tracking-tight">Login Petugas Toko</h2>
+        <p class="text-xs text-slate-300 mt-1">Berita Acara Broken Stock • Sistem Operasional Mobile</p>
+        <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px] text-emerald-300 border border-white/10">
+          <i class="fas fa-database"></i>
+          <span id="masterUserCountLabel">Memuat Master User...</span>
         </div>
       </div>
 
-      <div class="section-title">Kategori BS</div>
-      <select id="bsCategory">
-        <option value="">-- Pilih Kategori --</option>
-        <option value="BS Fresh (Gram)">BS Fresh (Gram)</option>
-        <option value="BS Fresh (Pack/Pcs)">BS Fresh (Pack/Pcs)</option>
-        <option value="BS Food (Pack/Pcs)">BS Food (Pack/Pcs)</option>
-        <option value="BS Non Food (Pack/Pcs)">BS Non Food (Pack/Pcs)</option>
-      </select>
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label for="loginUserCode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Kode User / NIK
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i class="fas fa-id-badge"></i>
+            </span>
+            <input
+              type="text"
+              id="loginUserCode"
+              inputmode="numeric"
+              required
+              placeholder="Contoh: 769 atau 418"
+              class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none font-mono font-bold text-slate-800 text-base"
+            />
+          </div>
+        </div>
 
-      <div class="section-title">Qty</div>
-      <div class="qty-group">
-        <input id="qtyInput" type="text" inputmode="numeric" placeholder="0">
-        <span class="qty-unit" id="qtyUnit">-</span>
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              placeholder="Masukkan password user"
+              class="w-full pl-10 pr-12 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none font-mono font-bold text-slate-800 text-base"
+            />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+              <i id="passEyeIcon" class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-touch w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
+          <i class="fas fa-right-to-bracket"></i> Masuk ke Aplikasi
+        </button>
+
+        <!-- Bantuan Sinkronisasi & Info Akun Master User -->
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Sinkronisasi Google Sheet:</span>
+            <button type="button" onclick="syncAllGoogleSheets(true)" class="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1">
+              <i class="fas fa-rotate"></i> Refresh Master
+            </button>
+          </div>
+          <details class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600">
+            <summary class="font-semibold cursor-pointer text-slate-700 flex items-center justify-between">
+              <span><i class="fas fa-users text-emerald-600 mr-1.5"></i> Daftar Akun Tersedia (Offline Cache)</span>
+              <i class="fas fa-chevron-down text-[10px]"></i>
+            </summary>
+            <div id="userHintList" class="mt-2.5 space-y-1.5 max-h-36 overflow-y-auto font-mono text-[11px]"></div>
+          </details>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       HALAMAN 2: APLIKASI UTAMA (Mobile-First Operasional BS)
+       ===================================================================== -->
+  <main id="appSection" class="hidden flex-1 w-full max-w-2xl mx-auto px-3 pt-3 pb-6 space-y-4">
+
+    <!-- Bar Info Sesi User & Tombol Cepat -->
+    <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center text-sm shrink-0">
+          <i class="fas fa-user-shield"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-800 truncate">
+            ID: <span id="sessionUserCode" class="font-mono text-emerald-700">-</span> • <span id="sessionRoleBadge" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">Staff</span>
+          </div>
+          <div class="text-[11px] text-slate-500 truncate">
+            Limit BS: <strong id="sessionLimitText" class="text-slate-700 font-mono">Rp 0</strong> • Toko <strong id="sessionStoreText">AM024</strong>
+          </div>
+        </div>
       </div>
-
-      <div class="section-title">Tanggal & Jam (otomatis)</div>
-      <div class="row">
-        <input id="manualDate" type="date">
-        <input id="manualTime" type="time">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openSyncModal()" title="Pengaturan Sync & Master Data" class="btn-touch px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+          <i class="fas fa-cloud-arrow-up text-emerald-600"></i>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button onclick="handleLogout()" title="Keluar" class="btn-touch px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1">
+          <i class="fas fa-power-off"></i>
+          <span>Keluar</span>
+        </button>
       </div>
-      <small style="font-size:10px; color:#6c757d;">Kosongkan untuk pakai waktu otomatis.</small>
-
-      <div class="section-title">Lokasi</div>
-      <input id="gpsAddress" type="text" placeholder="Alamat jalan (otomatis GPS)" readonly>
-      <button class="btn btn-outline btn-sm" id="btnRefreshGps" style="margin-top:6px;"><i class="fas fa-location-crosshairs"></i> Refresh GPS</button>
-
-      <button class="btn btn-primary" id="btnAddItem" style="margin-top:12px;"><i class="fas fa-plus"></i> Tambah ke Berita Acara</button>
     </div>
 
-    <!-- DAFTAR ITEM -->
-    <div class="card">
-      <h3><i class="fas fa-list-check"></i> Daftar Berita Acara</h3>
-      <div id="itemList"><small style="color:#6c757d;">Belum ada item.</small></div>
-      <div class="row" style="margin-top:10px;">
-        <button class="btn btn-success btn-sm" id="btnSave"><i class="fas fa-save"></i> Simpan</button>
-        <button class="btn btn-danger btn-sm" id="btnReset"><i class="fas fa-trash"></i> Reset</button>
-      </div>
-    </div>
+    <!-- ===================================================================
+         1. KAMERA UTAMA DI BAGIAN ATAS (Prioritas Barcode Scanner + Capture HD)
+         =================================================================== -->
+    <section class="bg-slate-900 rounded-3xl overflow-hidden shadow-xl border border-slate-800 text-white">
+      <!-- Top Control Bar Kamera -->
+      <div class="px-3.5 py-3 bg-slate-800/90 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="camStatusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          <span class="text-xs sm:text-sm font-bold tracking-wide">Kamera Scanner & Foto HD</span>
+        </div>
 
-    <!-- SINKRONISASI & RIWAYAT -->
-    <div class="card">
-      <h3><i class="fas fa-cloud-arrow-up"></i> Sinkronisasi & Riwayat</h3>
-      <div class="row">
-        <button class="btn btn-primary btn-sm" id="btnAuthGoogle"><i class="fab fa-google"></i> Login Google</button>
-        <button class="btn btn-success btn-sm" id="btnSyncNow"><i class="fas fa-sync"></i> Sync</button>
+        <!-- Tombol Toggle Kamera ON / OFF yang tegas & elegan -->
+        <div class="flex items-center gap-2">
+          <button id="toggleTorchBtn" onclick="toggleTorch()" class="hidden btn-touch px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-amber-500/20 text-amber-300 border border-slate-600 text-xs font-bold items-center gap-1.5">
+            <i class="fas fa-bolt"></i> Flash
+          </button>
+          <button id="cameraToggleBtn" onclick="toggleCamera()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/50 flex items-center gap-2 border border-emerald-400/30">
+            <i id="cameraToggleIcon" class="fas fa-video"></i>
+            <span id="cameraToggleText">Kamera ON</span>
+          </button>
+        </div>
       </div>
-      <div id="historyList" style="margin-top:10px;"></div>
-    </div>
 
-    <!-- EKSPOR -->
-    <div class="card">
-      <h3><i class="fas fa-file-export"></i> Ekspor</h3>
-      <div class="row">
-        <button class="btn btn-danger btn-sm" id="btnExportPdf"><i class="fas fa-file-pdf"></i> PDF</button>
-        <button class="btn btn-success btn-sm" id="btnExportXls"><i class="fas fa-file-excel"></i> Excel</button>
-        <button class="btn btn-primary btn-sm" id="btnExportJpg"><i class="fas fa-file-image"></i> JPG</button>
+      <!-- Mode Switcher: Prioritas Scanner vs Foto Fresh (Buah/Sayur Tanpa Barcode) -->
+      <div class="px-3.5 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="grid grid-cols-2 gap-1.5 w-full bg-slate-800 p-1 rounded-xl">
+          <button id="modeScannerBtn" onclick="setCameraMode('scanner')" class="btn-touch py-1.5 px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
+            <i class="fas fa-barcode"></i> Scan Barcode (Prioritas)
+          </button>
+          <button id="modeFreshBtn" onclick="setCameraMode('fresh')" class="btn-touch py-1.5 px-2.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            <i class="fas fa-leaf text-emerald-400"></i> Foto Produk Fresh
+          </button>
+        </div>
       </div>
-    </div>
+
+      <!-- Area Viewport Kamera -->
+      <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-slate-950 flex items-center justify-center overflow-hidden">
+        <!-- Stream Video Live -->
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+
+        <!-- Placeholder saat Kamera OFF -->
+        <div id="cameraOffPlaceholder" class="text-center p-6 max-w-xs">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-slate-400 text-2xl">
+            <i class="fas fa-camera-slash"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-200">Kamera Dalam Mode Standby (OFF)</p>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Tekan tombol <span class="text-emerald-400 font-semibold">Kamera ON</span> untuk memindai barcode produk atau mengambil foto bukti BS dengan watermark otomatis.
+          </p>
+        </div>
+
+        <!-- Overlay Frame Scanner / Fresh Guide -->
+        <div id="cameraOverlayGuide" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-4">
+          <div id="scannerReticle" class="w-4/5 max-w-xs h-36 border-2 border-emerald-400/80 rounded-2xl relative shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
+            <div class="scanner-laser"></div>
+            <span class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-emerald-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 whitespace-nowrap">
+              Arahkan Barcode ke Dalam Kotak
+            </span>
+          </div>
+          <div id="freshGuideBadge" class="hidden bg-slate-900/85 text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-amber-500/40 backdrop-blur-xs">
+            <i class="fas fa-apple-whole mr-1"></i> Mode Fresh: Fokuskan kamera ke produk buah/sayur lalu tekan Jepret
+          </div>
+        </div>
+
+        <!-- Badge Resolusi Aktif -->
+        <div id="camResBadge" class="hidden absolute top-2.5 left-2.5 bg-black/65 backdrop-blur-xs text-[10px] font-mono text-emerald-300 px-2 py-1 rounded-lg border border-white/10">
+          HD 1080p • AutoFocus
+        </div>
+      </div>
+
+      <!-- Kontrol Kecerahan & Ketajaman/Kontras Kamera + Tombol Jepret -->
+      <div class="p-3.5 bg-slate-800/95 border-t border-slate-700/80 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Slider Kecerahan -->
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700/70">
+            <div class="flex justify-between text-[11px] font-semibold mb-1.5">
+              <span class="text-slate-300"><i class="fas fa-sun text-amber-400 mr-1"></i> Kecerahan</span>
+              <span id="brightnessValText" class="font-mono text-emerald-400">108%</span>
+            </div>
+            <input type="range" id="brightnessSlider" min="60" max="170" value="108" oninput="updateCameraFilters()" class="w-full cam-slider" />
+          </div>
+
+          <!-- Slider Ketajaman & Kontras -->
+          <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-700/70">
+            <div class="flex justify-between text-[11px] font-semibold mb-1.5">
+              <span class="text-slate-300"><i class="fas fa-wand-magic-sparkles text-sky-400 mr-1"></i> Ketajaman & Kontras</span>
+              <span id="sharpnessValText" class="font-mono text-emerald-400">115%</span>
+            </div>
+            <input type="range" id="sharpnessSlider" min="80" max="165" value="115" oninput="updateCameraFilters()" class="w-full cam-slider" />
+          </div>
+        </div>
+
+        <!-- Tombol Jepret Foto Tajam + Preview Hasil Jepretan Terakhir -->
+        <div class="flex items-center gap-2.5">
+          <button id="capturePhotoBtn" onclick="captureHighResPhoto()" class="btn-touch flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-orange-950/40 flex items-center justify-center gap-2">
+            <i class="fas fa-camera text-base"></i>
+            <span>Ambil Foto Bukti (HD + Watermark)</span>
+          </button>
+
+          <button id="previewLastCaptureBtn" onclick="openCurrentPhotoModal()" class="hidden btn-touch px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 shrink-0">
+            <i class="fas fa-image"></i> Lihat Foto
+          </button>
+        </div>
+
+        <!-- Mini Strip Hasil Foto Saat Ini -->
+        <div id="capturedPreviewStrip" class="hidden bg-slate-900/90 rounded-xl p-2.5 border border-emerald-500/40 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="capturedThumbImg" src="" alt="Thumbnail" onclick="openCurrentPhotoModal()" class="w-14 h-14 rounded-lg object-cover border border-slate-600 cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                <i class="fas fa-circle-check"></i> Foto Ber-Watermark Siap
+              </div>
+              <p id="capturedMetaSummary" class="text-[11px] text-slate-300 truncate mt-0.5">Lokasi & waktu tertanam</p>
+              <button type="button" onclick="downloadCurrentJpg()" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">
+                <i class="fas fa-download"></i> Download JPG Sekarang
+              </button>
+            </div>
+          </div>
+          <button type="button" onclick="clearCurrentPhoto()" title="Hapus foto ini" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+            <i class="fas fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. LOKASI GPS REAL-TIME & PEWAKTU OTOMATIS / MANUAL
+         =================================================================== -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <i class="fas fa-location-dot text-rose-500"></i> Lokasi GPS & Waktu Watermark
+        </h2>
+        <button type="button" onclick="refreshGpsLocation(true)" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+          <i class="fas fa-crosshairs"></i> Perbarui GPS
+        </button>
+      </div>
+
+      <!-- Nama Jalan dari Koordinat GPS -->
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fas fa-map-pin"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="gpsStreetName" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+              Mendeteksi nama jalan dari koordinat GPS...
+            </div>
+            <div id="gpsCoordsText" class="text-[11px] font-mono text-slate-500 mt-0.5">
+              Lat: -, Lng: -
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan Pewaktu Otomatis (Prioritas Utama) vs Manual -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-700">Mode Waktu Transaksi & Watermark:</span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button type="button" id="timeAutoBtn" onclick="setTimeMode('auto')" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
+              <i class="fas fa-clock mr-1"></i> Otomatis
+            </button>
+            <button type="button" id="timeManualBtn" onclick="setTimeMode('manual')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              <i class="fas fa-pen-to-square mr-1"></i> Manual
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Input Tanggal & Jam Manual (Muncul saat mode Manual dipilih) -->
+        <div id="manualTimeFields" class="hidden grid grid-cols-2 gap-2.5 bg-amber-50/80 p-3 rounded-xl border border-amber-200">
+          <div>
+            <label for="manualDateInput" class="block text-[11px] font-bold text-amber-900 mb-1">Tanggal Manual</label>
+            <input type="date" id="manualDateInput" onchange="refreshCurrentPhotoWatermark()" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="manualTimeInput" class="block text-[11px] font-bold text-amber-900 mb-1">Jam Manual</label>
+            <input type="time" step="1" id="manualTimeInput" onchange="refreshCurrentPhotoWatermark()" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. PENCARIAN PRODUK (PLU, Barcode, atau Nama Produk Manual)
+         =================================================================== -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <i class="fas fa-magnifying-glass text-emerald-600"></i> Pencarian Produk & Planogram
+        </h2>
+        <span id="masterProductCountBadge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+          0 SKU
+        </span>
+      </div>
+
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+          <i class="fas fa-barcode"></i>
+        </span>
+        <input
+          type="text"
+          id="productSearchInput"
+          oninput="handleProductSearch(this.value)"
+          placeholder="Ketik PLU, Barcode, atau Nama Produk..."
+          class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold text-slate-800"
+        />
+        <button type="button" id="clearSearchBtn" onclick="clearProductSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-slate-200 text-slate-600 hover:bg-slate-300 flex items-center justify-center">
+          <i class="fas fa-times text-xs"></i>
+        </button>
+
+        <!-- Dropdown Hasil Pencarian Autocomplete -->
+        <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 max-h-72 overflow-y-auto z-40 divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Kartu Produk Terpilih + Relasi Otomatis Master Plano -->
+      <div id="selectedProductCard" class="hidden bg-gradient-to-br from-emerald-50 to-teal-50/60 rounded-2xl p-3.5 border border-emerald-200 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="selProdPlu" class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-bold">PLU: -</span>
+              <span id="selProdBarcode" class="px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200 font-mono text-[11px]">-</span>
+              <span id="selProdDept" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold uppercase">-</span>
+            </div>
+            <h3 id="selProdName" class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 leading-snug">
+              Nama Produk
+            </h3>
+          </div>
+          <button type="button" onclick="resetSelectedProduct()" class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 flex items-center justify-center shrink-0">
+            <i class="fas fa-times text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Detail Planogram (Hasil Relasi Master Plano MM BJK), HPP & Retur -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-white/90 p-2 rounded-xl border border-emerald-100">
+            <span class="text-[10px] text-slate-500 block">Planogram (Master Plano)</span>
+            <strong id="selProdPlano" class="font-mono text-emerald-700 text-xs break-all">-</strong>
+          </div>
+          <div class="bg-white/90 p-2 rounded-xl border border-emerald-100">
+            <span class="text-[10px] text-slate-500 block">HPP / Avg Cost</span>
+            <strong id="selProdCost" class="font-mono text-slate-800 text-xs">Rp 0</strong>
+          </div>
+          <div class="bg-white/90 p-2 rounded-xl border border-emerald-100 col-span-2 sm:col-span-1">
+            <span class="text-[10px] text-slate-500 block">Info Retur & Isi</span>
+            <strong id="selProdInfo" class="font-mono text-slate-700 text-xs">-</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. PENGELOMPOKAN KATEGORI BS & INPUT QTY (Validasi Satuan Ketat)
+         =================================================================== -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <i class="fas fa-layer-group text-amber-500"></i> Kategori & Kuantitas Broken Stock
+        </h2>
+        <button type="button" onclick="toggleLogicInfoBox()" class="text-[11px] font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+          <i class="fas fa-circle-info"></i> Penyelarasan Logika
+        </button>
+      </div>
+
+      <!-- Catatan Penyelarasan Logika Bisnis (Sesuai Permintaan User) -->
+      <div id="logicInfoBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 space-y-1.5 leading-relaxed">
+        <div class="font-bold text-sky-950 flex items-center gap-1.5">
+          <i class="fas fa-lightbulb text-amber-500"></i> Solusi Penyelarasan Logika Aplikasi:
+        </div>
+        <ul class="list-disc pl-4 space-y-1 text-[11px]">
+          <li><strong>BS Fresh (Gram):</strong> Input dikunci hanya menerima angka bulat <strong>gram</strong> (tanpa koma/titik, contoh: <code>350</code> gram). Sistem otomatis mengonversi ke Kg (<code>0.35 Kg</code>) saat menghitung nilai kerugian HPP.</li>
+          <li><strong>BS Non Food:</strong> Pilihan satuan diselaraskan menjadi <strong>Pack</strong> atau <strong>Pcs</strong> (memperbaiki duplikasi "Pack atau Pack") agar konsisten dengan struktur satuan retail.</li>
+          <li><strong>Relasi Planogram:</strong> Kolom <code>planogram</code> yang kosong pada <code>master_data</code> otomatis diisi dari <code>master plano mm BJK</code> berdasarkan kecocokan <code>plu</code>.</li>
+          <li><strong>Privasi Watermark:</strong> Nama user tetap divalidasi saat login dan dicatat di log audit/Excel/PDF, namun <strong>tidak dicetak</strong> pada watermark foto sesuai ketentuan.</li>
+        </ul>
+      </div>
+
+      <!-- 4 Pilihan Kelompok Kategori BS -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="selectBsCategory('FRESH_GRAM')" id="catBtn_FRESH_GRAM" class="bs-cat-btn btn-touch p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fas fa-weight-scale"></i></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900">GRAM</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">BS Fresh (Gram)</div>
+          <div class="text-[10px] text-slate-600 mt-0.5">Buah/Sayur timbang (tanpa koma)</div>
+        </button>
+
+        <button type="button" onclick="selectBsCategory('FRESH_PACK')" id="catBtn_FRESH_PACK" class="bs-cat-btn btn-touch p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs"><i class="fas fa-seedling"></i></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">PACK / PCS</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">BS Fresh (Pack/Pcs)</div>
+          <div class="text-[10px] text-slate-600 mt-0.5">Fresh kemasan / per buah</div>
+        </button>
+
+        <button type="button" onclick="selectBsCategory('FOOD_PACK')" id="catBtn_FOOD_PACK" class="bs-cat-btn btn-touch p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs"><i class="fas fa-cookie-bite"></i></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">PCS / PACK</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">BS Food</div>
+          <div class="text-[10px] text-slate-600 mt-0.5">Makanan & minuman kemasan</div>
+        </button>
+
+        <button type="button" onclick="selectBsCategory('NON_FOOD_PACK')" id="catBtn_NON_FOOD_PACK" class="bs-cat-btn btn-touch p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fas fa-pump-soap"></i></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900">PACK / PCS</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-900">BS Non Food</div>
+          <div class="text-[10px] text-slate-600 mt-0.5">Toiletries, pembersih, umum</div>
+        </button>
+      </div>
+
+      <!-- Input Qty & Satuan -->
+      <div class="grid grid-cols-12 gap-2.5 items-end">
+        <div class="col-span-7">
+          <label for="bsQtyInput" id="qtyInputLabel" class="block text-xs font-bold text-slate-700 mb-1">
+            Berat BS (Satuan Gram - Angka Bulat)
+          </label>
+          <input
+            type="text"
+            id="bsQtyInput"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            oninput="sanitizeIntegerQty(this)"
+            placeholder="Contoh: 250"
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none font-mono font-extrabold text-lg text-slate-900"
+          />
+          <p id="qtyHelperText" class="text-[11px] text-emerald-700 font-medium mt-1">
+            Wajib angka bulat gram tanpa koma/titik.
+          </p>
+        </div>
+
+        <div class="col-span-5">
+          <label for="bsUnitSelect" class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
+          <select id="bsUnitSelect" onchange="updateEstimatedLoss()" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-white font-bold text-sm text-slate-800 focus:outline-none focus:border-emerald-500 h-[50px]">
+            <option value="Gram">Gram</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Alasan Broken Stock & Estimasi Nilai Kerugian -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label for="bsReasonSelect" class="block text-xs font-bold text-slate-700 mb-1">Penyebab / Alasan BS</label>
+          <select id="bsReasonSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+            <option value="Busuk / Layu / Tidak Segar">Busuk / Layu / Tidak Segar</option>
+            <option value="Expired / Kadaluarsa">Expired / Kadaluarsa</option>
+            <option value="Kemasan Rusak / Penyok / Bocor">Kemasan Rusak / Penyok / Bocor</option>
+            <option value="Cacat Produksi / Pecah">Cacat Produksi / Pecah</option>
+            <option value="H-Retur Terlewat">H-Retur Terlewat</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-xl p-2.5 flex flex-col justify-center">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Estimasi Nilai BS (HPP)</span>
+          <div class="flex items-baseline justify-between mt-0.5">
+            <span id="estimatedLossValue" class="font-mono text-base font-extrabold text-amber-400">Rp 0</span>
+            <span id="limitWarningTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">Melebihi Limit!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan Item ke Daftar Berita Acara (IndexedDB) -->
+      <button type="button" onclick="saveBsRecord()" class="btn-touch w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+        <i class="fas fa-floppy-disk"></i>
+        <span>Simpan ke Berita Acara (Offline Safe)</span>
+      </button>
+    </section>
+
+    <!-- ===================================================================
+         5. DAFTAR ITEM BERITA ACARA BROKEN STOCK & EXPORT (PDF, EXCEL, JPG)
+         =================================================================== -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i class="fas fa-clipboard-list text-emerald-600"></i> Daftar Item Berita Acara BS
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Tersimpan otomatis di IndexedDB • Total: <strong id="totalItemsCount" class="text-slate-800">0 Item</strong> (<strong id="totalLossSummary" class="text-rose-600 font-mono">Rp 0</strong>)
+          </p>
+        </div>
+
+        <button type="button" onclick="confirmClearAllRecords()" class="btn-touch px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1">
+          <i class="fas fa-trash"></i> Reset Daftar
+        </button>
+      </div>
+
+      <!-- Tombol Export Multi-Format & Sync Google Drive -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" onclick="exportToPDF()" class="btn-touch py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+          <i class="fas fa-file-pdf text-sm"></i> Export PDF
+        </button>
+
+        <button type="button" onclick="exportToExcel()" class="btn-touch py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+          <i class="fas fa-file-excel text-sm"></i> Export Excel
+        </button>
+
+        <button type="button" onclick="exportAllPhotosZip()" class="btn-touch py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+          <i class="fas fa-images text-sm"></i> Foto JPG (ZIP)
+        </button>
+
+        <button type="button" onclick="syncToGoogleDrivePackage()" class="btn-touch py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+          <i class="fab fa-google-drive text-sm"></i> Sync Drive
+        </button>
+      </div>
+
+      <!-- Banner Status Antrean Sync Google Drive -->
+      <div id="driveSyncBanner" class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fas fa-cloud-arrow-up text-sky-600 text-base shrink-0"></i>
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 truncate">Target Backup: Folder Google Drive BS</div>
+            <div id="syncQueueInfo" class="text-[11px] text-slate-500 truncate">0 item menunggu sinkronisasi cloud</div>
+          </div>
+        </div>
+        <a href="https://drive.google.com/drive/folders/1e-3YuiHN27-y2qsHrJ2YQwuH-FRvjdiP?usp=sharing" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-sky-500 text-sky-700 font-bold text-[11px]">
+          Buka Folder <i class="fas fa-arrow-up-right-from-square ml-0.5"></i>
+        </a>
+      </div>
+
+      <!-- List Item BS Tersimpan -->
+      <div id="bsRecordsList" class="space-y-2.5">
+        <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-slate-400">
+          <i class="fas fa-box-open text-3xl mb-2"></i>
+          <p class="text-xs font-semibold text-slate-500">Belum ada data Broken Stock yang dicatat.</p>
+          <p class="text-[11px] mt-0.5">Scan barcode atau pilih produk di atas untuk mulai membuat Berita Acara.</p>
+        </div>
+      </div>
+    </section>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="social-footer-container">
-    <div class="social-footer-bar">
-      <a href="https://www.linkedin.com/in/yudi-dwiranto-cs77" target="_blank" rel="noopener noreferrer" class="social-icon linkedin" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i><span class="tooltip">LinkedIn</span></a>
-      <a href="https://web.facebook.com/ydwiranto" target="_blank" rel="noopener noreferrer" class="social-icon facebook" aria-label="Facebook"><i class="fab fa-facebook-f"></i><span class="tooltip">Facebook</span></a>
-      <a href="https://www.instagram.com/yudi_cah_sragen_77/" target="_blank" rel="noopener noreferrer" class="social-icon instagram" aria-label="Instagram"><i class="fab fa-instagram"></i><span class="tooltip">Instagram</span></a>
-      <a href="https://wa.me/6281389188903?text=Assalamu.alaikum..." target="_blank" rel="noopener noreferrer" class="social-icon whatsapp" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i><span class="tooltip">WhatsApp</span></a>
-      <a href="https://id.shp.ee/yudmwbm1?fromSource=whatsapp&smtt=0.0.3" target="_blank" rel="noopener noreferrer" class="social-icon shopee" aria-label="Shopee"><i class="fas fa-shopping-bag"></i><span class="tooltip">Shopee</span></a>
-      <a href="https://www.tiktok.com/@selarasdirumah" target="_blank" rel="noopener noreferrer" class="social-icon tiktok" aria-label="TikTok"><i class="fab fa-tiktok"></i><span class="tooltip">TikTok</span></a>
+  <!-- =====================================================================
+       MODAL PENGATURAN SYNC & UPLOAD MASTER DATA (CSV / Google Sheets / Drive)
+       ===================================================================== -->
+  <div id="syncSettingsModal" class="fixed inset-0 z-[85] bg-slate-900/75 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i class="fas fa-server text-emerald-400"></i> Sinkronisasi Master & Google Drive
+        </h3>
+        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:bg-rose-600 hover:text-white flex items-center justify-center">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-900">
+          <div class="font-bold mb-1"><i class="fas fa-check-circle text-emerald-600"></i> Status Database Offline (IndexedDB)</div>
+          <p id="dbStatsSummary" class="text-[11px] leading-relaxed">Memuat statistik database...</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">1. Tarik Data Terbaru dari Google Sheets</label>
+          <p class="text-[11px] text-slate-500 mb-2">Mengambil data langsung dari Master Data, Master Plano MM BJK, dan Master User.</p>
+          <button type="button" onclick="syncAllGoogleSheets(true)" class="btn-touch w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2">
+            <i class="fas fa-rotate"></i> Sinkronkan Sekarang (Online)
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3">
+          <label class="block font-bold text-slate-700 mb-1">2. URL Google Apps Script Webhook (Opsional Auto-Upload Drive)</label>
+          <p class="text-[11px] text-slate-500 mb-1.5">Jika Anda memasang Apps Script pada folder Drive tujuan, masukkan URL Web App di bawah agar sync berjalan otomatis tanpa login OAuth berulang:</p>
+          <input type="url" id="gasWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-mono text-[11px] mb-2" />
+          <button type="button" onclick="saveGasWebhook()" class="btn-touch w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">
+            Simpan URL Webhook Drive
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3">
+          <label class="block font-bold text-slate-700 mb-1">3. Import Manual File CSV/XLSX Master (Cadangan)</label>
+          <input type="file" accept=".csv,.xlsx,.xls" onchange="handleManualMasterUpload(event)" class="w-full text-[11px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER ELEGAN (Sesuai Markup & Script yang Diminta User)
+       ===================================================================== -->
+  <footer class="social-footer-container mt-auto">
+    <!-- Row 1: Icon Social Media (Tiduran / Horizontal) -->
+    <div class="social-footer-bar">
+      <a href="https://www.linkedin.com/in/yudi-dwiranto-cs77" target="_blank" rel="noopener noreferrer" class="social-icon linkedin" aria-label="LinkedIn">
+        <i class="fab fa-linkedin-in"></i>
+        <span class="tooltip">LinkedIn</span>
+      </a>
+
+      <a href="https://web.facebook.com/ydwiranto" target="_blank" rel="noopener noreferrer" class="social-icon facebook" aria-label="Facebook">
+        <i class="fab fa-facebook-f"></i>
+        <span class="tooltip">Facebook</span>
+      </a>
+
+      <a href="https://www.instagram.com/yudi_cah_sragen_77/" target="_blank" rel="noopener noreferrer" class="social-icon instagram" aria-label="Instagram">
+        <i class="fab fa-instagram"></i>
+        <span class="tooltip">Instagram</span>
+      </a>
+
+      <a href="https://wa.me/6281389188903?text=Assalamu.alaikum...%20Halo!%20Selamat%20[Pagi,%20Siang,%20Sore]%20Saya%20baru%20saja%20melihat%20web%20aplikasi%20Anda%20dan%20tertarik%20dengan%20solusinya.%20Kalau%20ada%20waktu%20luang,%20boleh%20kita%20mengobrol%20santai%20dulu%20untuk%20melihat%20potensi%20kerja%20sama%20ke%20depan%20?%20Terima%20kasih" target="_blank" rel="noopener noreferrer" class="social-icon whatsapp" aria-label="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+        <span class="tooltip">WhatsApp</span>
+      </a>
+
+      <a href="https://id.shp.ee/yudmwbm1?fromSource=whatsapp&smtt=0.0.3" target="_blank" rel="noopener noreferrer" class="social-icon shopee" aria-label="Shopee">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="tooltip">Shopee</span>
+      </a>
+
+      <a href="https://www.tiktok.com/@selarasdirumah" target="_blank" rel="noopener noreferrer" class="social-icon tiktok" aria-label="TikTok">
+        <i class="fab fa-tiktok"></i>
+        <span class="tooltip">TikTok</span>
+      </a>
+    </div>
+
+    <!-- Kolaborator & Hak Cipta -->
     <div class="footer-credits">
       Handcrafted with ❤️ by <strong>Andrew Dwiranto</strong> (Cah_Sragen_77, Indonesia)
-      <div class="mt-1.5">© 2026 Hak Cipta Dilindungi Undang-Undang</div>
+      <div class="mt-1.5">
+        © 2026 Hak Cipta Dilindungi Undang-Undang
+      </div>
     </div>
   </footer>
 
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-/* ============================================================
-   KONFIGURASI — WAJIB DIISI
-============================================================ */
-const CONFIG = {
-  CLIENT_ID: 'GANTI_DENGAN_OAUTH_CLIENT_ID.apps.googleusercontent.com',
-  API_KEY: 'GANTI_DENGAN_API_KEY_ANDA',
-  SPREADSHEET_MASTER_DATA: '1RQfrxvfhMt741rQuI1fS39aS31Ya5meUi4U81FFBf-c',
-  SPREADSHEET_MASTER_PLANO: '18Vfw47vJ3uLFpvD0V_5rhv0wXtLzGyF5-vVzdzLl4uc',
-  SPREADSHEET_MASTER_USER: '1Xc3w285-yP1iGnU5Q8gDnaQresqyg98YfNPMM8qwx5M',
-  DRIVE_FOLDER_ID: '1e-3YuiHN27-y2qsHrJ2YQwuH-FRvjdiP',
-  SCOPES: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets.readonly',
-};
-
-const SHEET_RANGES = {
-  masterData: 'Sheet1!A2:F',
-  masterPlano: 'Sheet1!A2:B',
-  masterUser: 'Sheet1!A2:C',
-};
-
-/* ============================================================
-   STATE
-============================================================ */
-const state = {
-  user: null,
-  storeName: '-',
-  products: [],
-  planos: {},
-  camStream: null,
-  scanner: null,
-  capturedPhoto: null,   // { dataUrl, blob }
-  currentProduct: null,
-  items: [],
-  gps: { lat:null, lng:null, address:'' },
-  gapiReady: false,
-  tokenClient: null,
-  accessToken: null,
-};
-
-const DB_NAME = 'ba_brokenstock_db';
-const DB_VERSION = 1;
-const STORE = 'berita_acara';
-let db = null;
-
-/* ============================================================
-   UTIL
-============================================================ */
-const $ = (id) => document.getElementById(id);
-function toast(msg, ms=2500){
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), ms);
-}
-function pad(n){ return String(n).padStart(2,'0'); }
-function nowParts(){
-  const d = new Date();
-  return {
-    date: `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
-    time: `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
-    displayDate: `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,
-    displayTime: `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
-    full: d,
-  };
-}
-function uuid(){
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
-    const r = Math.random()*16|0, v = c==='x'?r:(r&0x3|0x8); return v.toString(16);
-  });
-}
-function dataURLtoBlob(dataUrl){
-  const arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1];
-  const bstr = atob(arr[1]); let n = bstr.length; const u8 = new Uint8Array(n);
-  while(n--) u8[n] = bstr.charCodeAt(n);
-  return new Blob([u8], {type:mime});
-}
-function blobToDataURL(blob){
-  return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob); });
-}
-
-/* ============================================================
-   JAM REALTIME
-============================================================ */
-function tickClock(){
-  const p = nowParts();
-  $('clockTime').textContent = p.displayTime;
-  $('clockDate').textContent = p.displayDate;
-}
-setInterval(tickClock, 1000); tickClock();
-
-/* ============================================================
-   LOGIN
-============================================================ */
-async function loadMasterUser(){
-  try{
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_MASTER_USER}/values/${encodeURIComponent(SHEET_RANGES.masterUser)}?key=${CONFIG.API_KEY}`;
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('Gagal load Master User');
-    const json = await res.json();
-    return (json.values || []).map(r=>({ kode:r[0]||'', password:r[1]||'', store:r[2]||'-' }));
-  } catch(e){ console.warn(e); return null; }
-}
-
-async function doLogin(){
-  const kode = $('loginUser').value.trim();
-  const pass = $('loginPass').value.trim();
-  if(!kode || !pass){ toast('Kode user & password wajib diisi'); return; }
-  const btn = $('btnLogin'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa...';
-  try{
-    let users = await loadMasterUser();
-    // Fallback demo bila API belum dikonfigurasi
-    if(!users || users.length===0){
-      toast('Mode DEMO: gunakan admin/admin');
-      users = [{kode:'admin', password:'admin', store:'Toko Demo'}];
-    }
-    const found = users.find(u=>u.kode===kode && u.password===pass);
-    if(!found){ toast('Kode user / password salah'); return; }
-    state.user = found.kode;
-    state.storeName = found.store || 'Toko';
-    $('storeName').textContent = state.storeName;
-    $('loginScreen').classList.add('hidden');
-    $('app').classList.remove('hidden');
-    toast(`Selamat datang, ${found.store}`);
-    await initApp();
-  } catch(e){ console.error(e); toast('Login gagal: '+e.message); }
-  finally{ btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login'; }
-}
-$('btnLogin').addEventListener('click', doLogin);
-$('loginPass').addEventListener('keypress', e=>{ if(e.key==='Enter') doLogin(); });
-
-/* ============================================================
-   LOAD MASTER DATA & PLANO
-============================================================ */
-async function loadMasterData(){
-  try{
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_MASTER_DATA}/values/${encodeURIComponent(SHEET_RANGES.masterData)}?key=${CONFIG.API_KEY}`;
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('Gagal load Master Data');
-    const json = await res.json();
-    return (json.values||[]).map(r=>({
-      plu: r[0]||'', barcode: r[1]||'', name: r[2]||'',
-      category: r[3]||'', plano: r[4]||'', satuan: r[5]||''
-    }));
-  } catch(e){ console.warn(e); return []; }
-}
-async function loadMasterPlano(){
-  try{
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_MASTER_PLANO}/values/${encodeURIComponent(SHEET_RANGES.masterPlano)}?key=${CONFIG.API_KEY}`;
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('Gagal load Master Plano');
-    const json = await res.json();
-    const map = {};
-    (json.values||[]).forEach(r=>{ map[r[0]] = r[1]||r[0]; });
-    return map;
-  } catch(e){ console.warn(e); return {}; }
-}
-
-/* ============================================================
-   PENCARIAN PRODUK
-============================================================ */
-function renderSearchResults(list){
-  const box = $('searchResults');
-  if(!list.length){ box.innerHTML = '<small style="color:#6c757d;">Tidak ada hasil.</small>'; return; }
-  box.innerHTML = list.slice(0,20).map((p,i)=>`
-    <div class="result-item" data-idx="${i}">
-      <div class="info">
-        <strong>${p.name}</strong>
-        <small>PLU: ${p.plu} • Barcode: ${p.barcode} • ${p.category||'-'}</small>
-      </div>
-      <span class="badge">Pilih</span>
-    </div>`).join('');
-  box.querySelectorAll('.result-item').forEach(el=>{
-    el.addEventListener('click', ()=> selectProduct(list[parseInt(el.dataset.idx)]));
-  });
-}
-function searchProducts(q){
-  q = q.toLowerCase().trim();
-  if(!q){ $('searchResults').innerHTML=''; return; }
-  const res = state.products.filter(p=>
-    p.plu.toLowerCase().includes(q) ||
-    p.barcode.toLowerCase().includes(q) ||
-    p.name.toLowerCase().includes(q)
-  );
-  renderSearchResults(res);
-}
-$('searchInput').addEventListener('input', e=> searchProducts(e.target.value));
-
-function selectProduct(p){
-  state.currentProduct = p;
-  $('prodName').value = p.name;
-  $('prodPlu').value = p.plu;
-  $('prodPlano').value = state.planos[p.plano] || p.plano || '-';
-  $('detailCard').style.display = 'block';
-  $('searchInput').value = '';
-  $('searchResults').innerHTML = '';
-  updateQtyUnit();
-  $('detailCard').scrollIntoView({behavior:'smooth'});
-}
-
-/* ============================================================
-   KATEGORI BS & QTY
-============================================================ */
-function updateQtyUnit(){
-  const cat = $('bsCategory').value;
-  const unit = $('qtyUnit'); const qty = $('qtyInput');
-  if(cat.startsWith('BS Fresh (Gram)')){ unit.textContent='gram'; qty.setAttribute('inputmode','numeric'); qty.placeholder='contoh: 500'; }
-  else if(cat.startsWith('BS Fresh (Pack')){ unit.textContent='pcs/pack'; qty.setAttribute('inputmode','numeric'); qty.placeholder='contoh: 2'; }
-  else if(cat.startsWith('BS Food')){ unit.textContent='pcs/pack'; qty.setAttribute('inputmode','numeric'); qty.placeholder='contoh: 3'; }
-  else if(cat.startsWith('BS Non Food')){ unit.textContent='pack'; qty.setAttribute('inputmode','numeric'); qty.placeholder='contoh: 1'; }
-  else { unit.textContent='-'; }
-}
-$('bsCategory').addEventListener('change', updateQtyUnit);
-
-// Validasi input gram: hanya angka, tanpa koma/titik
-$('qtyInput').addEventListener('input', e=>{
-  const cat = $('bsCategory').value;
-  if(cat.startsWith('BS Fresh (Gram)')){
-    e.target.value = e.target.value.replace(/[^0-9]/g,'');
-  } else {
-    e.target.value = e.target.value.replace(/[^0-9]/g,'');
-  }
-});
-
-/* ============================================================
-   GPS & REVERSE GEOCODING
-============================================================ */
-async function refreshGps(){
-  if(!navigator.geolocation){ toast('GPS tidak didukung'); return; }
-  $('gpsAddress').value = 'Mengambil lokasi...';
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    const {latitude:lat, longitude:lng} = pos.coords;
-    state.gps = { lat, lng, address:'' };
-    try{
-      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
-      const res = await fetch(url, { headers:{ 'Accept':'application/json' } });
-      const data = await res.json();
-      const a = data.address || {};
-      const road = a.road || a.pedestrian || a.footway || a.neighbourhood || '';
-      const village = a.village || a.suburb || a.city_district || '';
-      const city = a.city || a.town || a.county || '';
-      state.gps.address = [road, village, city].filter(Boolean).join(', ') || data.display_name || 'Lokasi tidak diketahui';
-    } catch(e){ state.gps.address = `${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
-    $('gpsAddress').value = state.gps.address;
-  }, err=>{
-    toast('Gagal ambil GPS: '+err.message);
-    $('gpsAddress').value = '';
-  }, { enableHighAccuracy:true, timeout:15000 });
-}
-$('btnRefreshGps').addEventListener('click', refreshGps);
-
-/* ============================================================
-   KAMERA
-============================================================ */
-async function camOn(){
-  try{
-    state.camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } },
-      audio: false
-    });
-    const v = $('video'); v.srcObject = state.camStream;
-    await v.play();
-    $('camWrap').classList.add('active');
-    $('btnCapture').disabled = false;
-    // Coba set fokus/torch bila didukung
-    const track = state.camStream.getVideoTracks()[0];
-    const caps = track.getCapabilities ? track.getCapabilities() : {};
-    if(caps.focusMode && caps.focusMode.includes('continuous')){
-      try{ await track.applyConstraints({ advanced:[{ focusMode:'continuous' }] }); }catch(_){}
-    }
-    if(caps.torch){ /* torch bisa ditoggle jika perlu */ }
-    toast('Kamera aktif');
-  } catch(e){ console.error(e); toast('Gagal buka kamera: '+e.message); }
-}
-function camOff(){
-  if(state.camStream){
-    state.camStream.getTracks().forEach(t=>t.stop());
-    state.camStream = null;
-  }
-  $('camWrap').classList.remove('active');
-  $('btnCapture').disabled = true;
-  if(state.scanner){ try{ state.scanner.stop(); }catch(_){} state.scanner=null; $('scannerBox').style.display='none'; }
-  toast('Kamera dimatikan');
-}
-$('btnCamOn').addEventListener('click', camOn);
-$('btnCamOff').addEventListener('click', camOff);
-
-/* ============================================================
-   SCANNER BARCODE
-============================================================ */
-async function startScan(){
-  if(state.scanner){ toast('Scanner sudah aktif'); return; }
-  $('scannerBox').style.display = 'block';
-  $('scannerBox').innerHTML = '<div id="qrReader"></div>';
-  state.scanner = new Html5Qrcode("qrReader");
-  try{
-    await state.scanner.start(
-      { facingMode:'environment' },
-      { fps:10, qrbox:{ width:250, height:150 } },
-      (decoded)=>{
-        toast('Barcode: '+decoded);
-        $('searchInput').value = decoded;
-        searchProducts(decoded);
-        const hit = state.products.find(p=> p.barcode===decoded || p.plu===decoded);
-        if(hit) selectProduct(hit);
-        stopScan();
-      },
-      ()=>{}
-    );
-  } catch(e){ console.error(e); toast('Gagal start scanner: '+e.message); stopScan(); }
-}
-function stopScan(){
-  if(state.scanner){
-    try{ state.scanner.stop().then(()=>{ state.scanner.clear(); state.scanner=null; $('scannerBox').style.display='none'; }); }
-    catch(_){ state.scanner=null; $('scannerBox').style.display='none'; }
-  }
-}
-$('btnScan').addEventListener('click', startScan);
-
-/* ============================================================
-   AMBIL FOTO + WATERMARK
-============================================================ */
-function drawWatermark(ctx, w, h, info){
-  // Panel semi transparan bawah
-  const panelH = Math.max(90, Math.round(h*0.18));
-  const grad = ctx.createLinearGradient(0, h-panelH, 0, h);
-  grad.addColorStop(0, 'rgba(0,0,0,0)');
-  grad.addColorStop(0.4, 'rgba(0,0,0,0.55)');
-  grad.addColorStop(1, 'rgba(0,0,0,0.85)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, h-panelH, w, panelH);
-
-  // Logo & judul
-  ctx.fillStyle = '#ffd166';
-  ctx.font = `bold ${Math.round(w*0.035)}px sans-serif`;
-  ctx.fillText('BERITA ACARA BROKEN STOCK', 20, h-panelH+28);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `${Math.round(w*0.028)}px sans-serif`;
-  const lines = [
-    `📅 ${info.date}  ⏰ ${info.time}`,
-    `🏬 ${info.store}`,
-    `📦 ${info.product}`,
-    `📍 ${info.address}`,
-  ];
-  lines.forEach((ln,i)=> ctx.fillText(ln, 20, h-panelH+58 + i*Math.round(w*0.032)));
-}
-
-async function capturePhoto(){
-  const video = $('video');
-  if(!video.videoWidth){ toast('Kamera belum siap'); return; }
-  const cvs = $('photoCanvas');
-  cvs.width = video.videoWidth;
-  cvs.height = video.videoHeight;
-  const ctx = cvs.getContext('2d');
-  ctx.drawImage(video, 0, 0, cvs.width, cvs.height);
-
-  const p = nowParts();
-  const info = {
-    date: $('manualDate').value ? $('manualDate').value.split('-').reverse().join('/') : p.displayDate,
-    time: $('manualTime').value || p.displayTime,
-    store: state.storeName,
-    product: state.currentProduct ? state.currentProduct.name : '-',
-    address: state.gps.address || '-',
-  };
-  drawWatermark(ctx, cvs.width, cvs.height, info);
-
-  // Kompres
-  const dataUrl = cvs.toDataURL('image/jpeg', 0.85);
-  const blob = dataURLtoBlob(dataUrl);
-  state.capturedPhoto = { dataUrl, blob };
-  toast('Foto diambil (watermark diterapkan)');
-  // Preview kecil di detail
-  let prev = document.getElementById('photoPreview');
-  if(!prev){
-    prev = document.createElement('img'); prev.id='photoPreview'; prev.className='thumb';
-    $('btnCapture').parentNode.insertBefore(prev, $('btnCapture'));
-  }
-  prev.src = dataUrl; prev.style.width='100%'; prev.style.height='auto'; prev.style.marginTop='8px';
-}
-$('btnCapture').addEventListener('click', capturePhoto);
-
-/* ============================================================
-   TAMBAH ITEM KE DAFTAR
-============================================================ */
-function addItem(){
-  if(!state.currentProduct){ toast('Pilih produk dulu'); return; }
-  const cat = $('bsCategory').value;
-  const qty = $('qtyInput').value.trim();
-  if(!cat){ toast('Pilih kategori BS'); return; }
-  if(!qty || parseInt(qty)<=0){ toast('Qty wajib > 0'); return; }
-  if(!state.capturedPhoto){ toast('Ambil foto dulu'); return; }
-
-  const p = nowParts();
-  const date = $('manualDate').value || p.date;
-  const time = $('manualTime').value || p.time;
-
-  const item = {
-    id: uuid(),
-    product: state.currentProduct,
-    planoName: state.planos[state.currentProduct.plano] || state.currentProduct.plano,
-    category: cat,
-    qty: parseInt(qty),
-    unit: cat.startsWith('BS Fresh (Gram)') ? 'gram' : (cat.startsWith('BS Non Food') ? 'pack' : 'pcs/pack'),
-    date, time,
-    store: state.storeName,
-    address: state.gps.address,
-    lat: state.gps.lat, lng: state.gps.lng,
-    photoDataUrl: state.capturedPhoto.dataUrl,
-    photoBlob: state.capturedPhoto.blob,
-    user: state.user,
-    createdAt: Date.now(),
-    synced: false,
-    driveFileId: null,
-  };
-  state.items.push(item);
-  state.capturedPhoto = null;
-  const prev = document.getElementById('photoPreview'); if(prev) prev.remove();
-  $('qtyInput').value=''; $('bsCategory').value=''; $('qtyUnit').textContent='-';
-  renderItems();
-  toast('Item ditambahkan');
-}
-$('btnAddItem').addEventListener('click', addItem);
-
-function renderItems(){
-  const box = $('itemList');
-  if(!state.items.length){ box.innerHTML = '<small style="color:#6c757d;">Belum ada item.</small>'; return; }
-  box.innerHTML = state.items.map((it,i)=>`
-    <div class="result-item">
-      <img src="${it.photoDataUrl}" class="thumb">
-      <div class="info">
-        <strong>${it.product.name}</strong>
-        <small>${it.category} • ${it.qty} ${it.unit} • ${it.date} ${it.time}</small>
-      </div>
-      <button class="del" data-i="${i}"><i class="fas fa-trash"></i></button>
-    </div>`).join('');
-  box.querySelectorAll('.del').forEach(b=> b.addEventListener('click', ()=>{
-    state.items.splice(parseInt(b.dataset.i),1); renderItems();
-  }));
-}
-
-/* ============================================================
-   SIMPAN KE INDEXEDDB
-============================================================ */
-function openDB(){
-  return new Promise((res,rej)=>{
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = e=>{
-      const d = e.target.result;
-      if(!d.objectStoreNames.contains(STORE)){
-        const os = d.createObjectStore(STORE, { keyPath:'id' });
-        os.createIndex('synced','synced');
-        os.createIndex('createdAt','createdAt');
-      }
+  <!-- =====================================================================
+       JAVASCRIPT ENGINE: IndexedDB, Camera HD, ZXing Scanner, Watermark, Export
+       ===================================================================== -->
+  <script>
+    /*************************************************************************
+     * 1. KONFIGURASI SUMBER DATA & FALLBACK OFFLINE LENGKAP
+     *************************************************************************/
+    const SHEET_IDS = {
+      MASTER_DATA: '1RQfrxvfhMt741rQuI1fS39aS31Ya5meUi4U81FFBf-c',
+      MASTER_PLANO: '18Vfw47vJ3uLFpvD0V_5rhv0wXtLzGyF5-vVzdzLl4uc',
+      MASTER_USER: '1Xc3w285-yP1iGnU5Q8gDnaQresqyg98YfNPMM8qwx5M'
     };
-    req.onsuccess = e=>{ db = e.target.result; res(db); };
-    req.onerror = e=> rej(e.target.error);
-  });
-}
-function dbPut(record){
-  return new Promise((res,rej)=>{
-    const tx = db.transaction(STORE,'readwrite');
-    tx.objectStore(STORE).put(record);
-    tx.oncomplete = ()=>res();
-    tx.onerror = e=>rej(e.target.error);
-  });
-}
-function dbGetAll(){
-  return new Promise((res,rej)=>{
-    const tx = db.transaction(STORE,'readonly');
-    const req = tx.objectStore(STORE).getAll();
-    req.onsuccess = ()=>res(req.result||[]);
-    req.onerror = e=>rej(e.target.error);
-  });
-}
-function dbDelete(id){
-  return new Promise((res,rej)=>{
-    const tx = db.transaction(STORE,'readwrite');
-    tx.objectStore(STORE).delete(id);
-    tx.oncomplete = ()=>res();
-    tx.onerror = e=>rej(e.target.error);
-  });
-}
 
-async function saveItems(){
-  if(!state.items.length){ toast('Tidak ada item untuk disimpan'); return; }
-  for(const it of state.items){ await dbPut(it); }
-  toast(`${state.items.length} item tersimpan di IndexedDB`);
-  state.items = [];
-  renderItems();
-  await renderHistory();
-}
+    const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1e-3YuiHN27-y2qsHrJ2YQwuH-FRvjdiP?usp=sharing';
 
-$('btnSave').addEventListener('click', saveItems);
-$('btnReset').addEventListener('click', ()=>{
-  if(confirm('Reset daftar item (belum disimpan)?')){
-    state.items = []; renderItems(); state.capturedPhoto=null;
-    const prev = document.getElementById('photoPreview'); if(prev) prev.remove();
-  }
-});
-
-/* ============================================================
-   GOOGLE AUTH & DRIVE UPLOAD
-============================================================ */
-function initGapi(){
-  return new Promise(res=>{
-    gapi.load('client', async ()=>{
-      await gapi.client.init({ apiKey: CONFIG.API_KEY, discoveryDocs:[
-        'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest',
-        'https://sheets.googleapis.com/$discovery/rest?version=v4'
-      ]});
-      state.gapiReady = true;
-      res();
-    });
-  });
-}
-function initTokenClient(){
-  state.tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CONFIG.CLIENT_ID,
-    scope: CONFIG.SCOPES,
-    callback: (resp)=>{
-      if(resp.error){ toast('OAuth error: '+resp.error); return; }
-      state.accessToken = resp.access_token;
-      gapi.client.setToken({ access_token: resp.access_token });
-      toast('Login Google berhasil');
-      localStorage.setItem('g_access', resp.access_token);
-    }
-  });
-}
-$('btnAuthGoogle').addEventListener('click', ()=>{
-  if(!state.tokenClient){ toast('OAuth belum siap'); return; }
-  state.tokenClient.requestAccessToken({ prompt:'consent' });
-});
-
-async function uploadToDrive(item){
-  // 1) Upload foto
-  const meta = { name:`${item.id}_${item.product.plu}.jpg`, parents:[CONFIG.DRIVE_FOLDER_ID] };
-  const boundary = '-------314159265358979323846';
-  const delimiter = "\r\n--"+boundary+"\r\n";
-  const closeDelim = "\r\n--"+boundary+"--";
-  const reader = new FileReader();
-  const blob = item.photoBlob;
-  const base64 = await new Promise(r=>{ reader.onload=()=>r(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
-
-  const body =
-    delimiter + 'Content-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) +
-    delimiter + 'Content-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\n\r\n' + base64 +
-    closeDelim;
-
-  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-    method:'POST',
-    headers:{ 'Authorization':'Bearer '+state.accessToken, 'Content-Type':'multipart/related; boundary='+boundary },
-    body
-  });
-  if(!res.ok) throw new Error('Upload foto gagal: '+await res.text());
-  const file = await res.json();
-
-  // 2) Upload sidecar JSON (metadata)
-  const jsonMeta = { name:`${item.id}.json`, parents:[CONFIG.DRIVE_FOLDER_ID] };
-  const jsonBody = {
-    product: item.product, category: item.category, qty: item.qty, unit: item.unit,
-    date: item.date, time: item.time, store: item.store, address: item.address,
-    lat: item.lat, lng: item.lng, user: item.user, createdAt: item.createdAt,
-    photoFileId: file.id,
-  };
-  const b2 = '-------' + Date.now();
-  const body2 =
-    '\r\n--'+b2+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(jsonMeta) +
-    '\r\n--'+b2+'\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify(jsonBody) +
-    '\r\n--'+b2+'--';
-  await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-    method:'POST',
-    headers:{ 'Authorization':'Bearer '+state.accessToken, 'Content-Type':'multipart/related; boundary='+b2 },
-    body: body2
-  });
-
-  return file.id;
-}
-
-async function syncNow(){
-  if(!state.accessToken){ toast('Login Google dulu'); return; }
-  const all = await dbGetAll();
-  const pending = all.filter(r=> !r.synced);
-  if(!pending.length){ toast('Semua data sudah tersinkron'); return; }
-  toast(`Menyinkronkan ${pending.length} item...`);
-  let ok=0, fail=0;
-  for(const it of pending){
-    try{
-      const fileId = await uploadToDrive(it);
-      it.synced = true; it.driveFileId = fileId;
-      await dbPut(it); ok++;
-    } catch(e){ console.error(e); fail++; }
-  }
-  toast(`Selesai: ${ok} sukses, ${fail} gagal`);
-  await renderHistory();
-}
-$('btnSyncNow').addEventListener('click', syncNow);
-
-/* ============================================================
-   RIWAYAT
-============================================================ */
-async function renderHistory(){
-  const all = await dbGetAll();
-  all.sort((a,b)=> b.createdAt - a.createdAt);
-  const box = $('historyList');
-  if(!all.length){ box.innerHTML = '<small style="color:#6c757d;">Belum ada riwayat.</small>'; return; }
-  box.innerHTML = all.slice(0,30).map(r=>`
-    <div class="result-item">
-      <img src="${r.photoDataUrl}" class="thumb">
-      <div class="info">
-        <strong>${r.product.name}</strong>
-        <small>${r.qty} ${r.unit} • ${r.date} ${r.time}</small>
-      </div>
-      <span class="badge ${r.synced?'synced':'pending'}">${r.synced?'Synced':'Pending'}</span>
-    </div>`).join('');
-}
-
-/* ============================================================
-   EKSPOR PDF / EXCEL / JPG
-============================================================ */
-async function exportPdf(){
-  const all = await dbGetAll();
-  const data = all.length ? all : state.items;
-  if(!data.length){ toast('Tidak ada data'); return; }
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF('p','mm','a4');
-  for(let i=0;i<data.length;i++){
-    const it = data[i];
-    if(i>0) pdf.addPage();
-    pdf.setFontSize(14); pdf.text('BERITA ACARA BROKEN STOCK', 105, 15, {align:'center'});
-    pdf.setFontSize(10);
-    let y = 25;
-    const lines = [
-      `Tanggal: ${it.date}  ${it.time}`,
-      `Toko: ${it.store}`,
-      `Produk: ${it.product.name} (PLU ${it.product.plu})`,
-      `Kategori: ${it.category}`,
-      `Qty: ${it.qty} ${it.unit}`,
-      `Planogram: ${it.planoName || '-'}`,
-      `Lokasi: ${it.address || '-'}`,
+    // Data bawaan dari Master User (Agar langsung bisa login dalam kondisi Offline)
+    const DEFAULT_MASTER_USERS = [
+      { user_code: '769', user_name: 'DANIEIL GHIFARI P.U', password: '769', sec_level: '9', kd_store: 'AM024', nlimit: 100000 },
+      { user_code: '810', user_name: 'JAJANG LESMANA', password: '810', sec_level: '9', kd_store: 'AM024', nlimit: 100000 },
+      { user_code: '813', user_name: 'SELVI SEPTIANI PUTRI', password: '813', sec_level: '9', kd_store: 'AM024', nlimit: 100000 },
+      { user_code: '579', user_name: 'DINDA AULIA NABILLAH', password: '020505', sec_level: '99', kd_store: 'AM024', nlimit: 150000 },
+      { user_code: '581', user_name: 'ADRIEL PRANESA', password: '1212', sec_level: '99', kd_store: 'AM024', nlimit: 150000 },
+      { user_code: '418', user_name: 'YUDI DWIRANTO', password: '418', sec_level: '99', kd_store: 'AM024', nlimit: 150000 }
     ];
-    lines.forEach(l=>{ pdf.text(l, 15, y); y+=6; });
-    const img = it.photoDataUrl;
-    const imgW = 180, imgH = imgW * 0.75;
-    pdf.addImage(img, 'JPEG', 15, y+4, imgW, imgH);
-  }
-  pdf.save('BeritaAcara_BS.pdf');
-  toast('PDF diekspor');
-}
 
-async function exportExcel(){
-  const all = await dbGetAll();
-  const data = all.length ? all : state.items;
-  if(!data.length){ toast('Tidak ada data'); return; }
-  const rows = data.map(it=>({
-    Tanggal: it.date, Jam: it.time, Toko: it.store,
-    PLU: it.product.plu, Barcode: it.product.barcode, Produk: it.product.name,
-    Kategori: it.category, Qty: it.qty, Satuan: it.unit,
-    Planogram: it.planoName || '', Lokasi: it.address || '',
-    User: it.user, Status: it.synced ? 'Synced' : 'Pending'
-  }));
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'BeritaAcara');
-  XLSX.writeFile(wb, 'BeritaAcara_BS.xlsx');
-  toast('Excel diekspor');
-}
+    // Data bawaan Master Plano MM BJK (Relasi PLU -> Planogram)
+    const DEFAULT_MASTER_PLANO = [
+      { plu: '10040560', planogram: 'PH1A-1-A-1-1' },
+      { plu: '10040559', planogram: 'PH1A-1-A-1-2' },
+      { plu: '10035948', planogram: 'G02B-3-C-2-1' },
+      { plu: '10002418', planogram: 'G04A-2-B-1-4' },
+      { plu: '10051210', planogram: 'CH1A-1-A-1-1' },
+      { plu: '20010001', planogram: 'FR1A-1-A-1-1' },
+      { plu: '20010002', planogram: 'FR1A-1-A-1-2' },
+      { plu: '20010003', planogram: 'FR1A-2-B-1-1' },
+      { plu: '20010004', planogram: 'FR1B-1-A-1-1' },
+      { plu: '30020011', planogram: 'NF03-2-A-1-3' },
+      { plu: '30020012', planogram: 'NF05-1-C-2-1' }
+    ];
 
-async function exportJpg(){
-  const all = await dbGetAll();
-  const data = all.length ? all : state.items;
-  if(!data.length){ toast('Tidak ada data'); return; }
-  data.forEach((it,i)=>{
-    const a = document.createElement('a');
-    a.href = it.photoDataUrl;
-    a.download = `BS_${it.product.plu}_${it.date}_${i+1}.jpg`;
-    a.click();
-  });
-  toast('JPG diekspor');
-}
-$('btnExportPdf').addEventListener('click', exportPdf);
-$('btnExportXls').addEventListener('click', exportExcel);
-$('btnExportJpg').addEventListener('click', exportJpg);
+    // Data bawaan Master Data (Mencakup Food, Non-Food, dan Fresh Buah & Sayur)
+    const DEFAULT_MASTER_PRODUCTS = [
+      {
+        plu: '10040560',
+        descp: 'ROTI SISIR MENTEGA SPECIAL 140G',
+        s_descp: 'ROTI SISIR MTG',
+        barcode: '8992745120451',
+        dept: 'FOOD',
+        avg_cost: 6850,
+        retur_h: 'H-2',
+        isi2: 24,
+        planogram: '',
+        default_cat: 'FOOD_PACK'
+      },
+      {
+        plu: '10040559',
+        descp: 'ROTI TAWAR KUPAS GANDUM 350G',
+        s_descp: 'ROTI TAWAR GNDM',
+        barcode: '8992745120444',
+        dept: 'FOOD',
+        avg_cost: 11200,
+        retur_h: 'H-2',
+        isi2: 18,
+        planogram: '',
+        default_cat: 'FOOD_PACK'
+      },
+      {
+        plu: '10035948',
+        descp: 'INDOMIE GORENG SPECIAL 85G',
+        s_descp: 'INDOMIE GRG 85G',
+        barcode: '089686010947',
+        dept: 'FOOD',
+        avg_cost: 2780,
+        retur_h: 'H-30',
+        isi2: 40,
+        planogram: '',
+        default_cat: 'FOOD_PACK'
+      },
+      {
+        plu: '10002418',
+        descp: 'ULTRA MILK FULL CREAM 1000ML',
+        s_descp: 'ULTRA FC 1L',
+        barcode: '8998009010224',
+        dept: 'FOOD',
+        avg_cost: 16400,
+        retur_h: 'H-14',
+        isi2: 12,
+        planogram: '',
+        default_cat: 'FOOD_PACK'
+      },
+      {
+        plu: '10051210',
+        descp: 'CIMORY YOGURT DRINK STRAWBERRY 240ML',
+        s_descp: 'CIMORY YGT STR 240',
+        barcode: '8993452110029',
+        dept: 'FOOD',
+        avg_cost: 7600,
+        retur_h: 'H-7',
+        isi2: 24,
+        planogram: '',
+        default_cat: 'FOOD_PACK'
+      },
+      {
+        plu: '20010001',
+        descp: 'PISANG CAVENDISH SUNPRIDE (TIMBANG/KG)',
+        s_descp: 'PISANG CAVENDISH',
+        barcode: '20010001',
+        dept: 'FRESH',
+        avg_cost: 18500, // HPP per 1000 gram (1 Kg)
+        retur_h: 'H-0',
+        isi2: 1,
+        planogram: '',
+        default_cat: 'FRESH_GRAM'
+      },
+      {
+        plu: '20010002',
+        descp: 'APEL FUJI RRT PREMIUM (TIMBANG/KG)',
+        s_descp: 'APEL FUJI RRT',
+        barcode: '20010002',
+        dept: 'FRESH',
+        avg_cost: 32000, // HPP per 1000 gram
+        retur_h: 'H-0',
+        isi2: 1,
+        planogram: '',
+        default_cat: 'FRESH_GRAM'
+      },
+      {
+        plu: '20010003',
+        descp: 'TOMAT MERAH SEGAR CURAH (TIMBANG/KG)',
+        s_descp: 'TOMAT MERAH',
+        barcode: '20010003',
+        dept: 'FRESH',
+        avg_cost: 12000, // HPP per 1000 gram
+        retur_h: 'H-0',
+        isi2: 1,
+        planogram: '',
+        default_cat: 'FRESH_GRAM'
+      },
+      {
+        plu: '20010004',
+        descp: 'SELADA HIDROPONIK PACK 250G',
+        s_descp: 'SELADA HIDRO PACK',
+        barcode: '8999901200041',
+        dept: 'FRESH',
+        avg_cost: 9500,
+        retur_h: 'H-1',
+        isi2: 10,
+        planogram: '',
+        default_cat: 'FRESH_PACK'
+      },
+      {
+        plu: '30020011',
+        descp: 'RINSO ANTI NODA CAIR 750ML POUCH',
+        s_descp: 'RINSO CAIR 750ML',
+        barcode: '8999999528416',
+        dept: 'NON FOOD',
+        avg_cost: 17900,
+        retur_h: 'H-30',
+        isi2: 12,
+        planogram: '',
+        default_cat: 'NON_FOOD_PACK'
+      },
+      {
+        plu: '30020012',
+        descp: 'PASEO FACIAL TISSUE SOFT PACK 250S',
+        s_descp: 'PASEO TISSUE 250S',
+        barcode: '8993053131147',
+        dept: 'NON FOOD',
+        avg_cost: 11500,
+        retur_h: 'H-30',
+        isi2: 20,
+        planogram: '',
+        default_cat: 'NON_FOOD_PACK'
+      }
+    ];
 
-/* ============================================================
-   ONLINE/OFFLINE INDICATOR
-============================================================ */
-function updateOnline(){
-  const el = $('syncIndicator');
-  if(navigator.onLine){ el.textContent='ONLINE'; el.classList.add('online'); }
-  else { el.textContent='OFFLINE'; el.classList.remove('online'); }
-}
-window.addEventListener('online', updateOnline);
-window.addEventListener('offline', updateOnline);
+    /*************************************************************************
+     * 2. STATE GLOBAL APLIKASI
+     *************************************************************************/
+    let db = null;
+    let currentUser = null;
+    let masterUsers = [...DEFAULT_MASTER_USERS];
+    let masterPlanoMap = new Map();
+    let masterProducts = [];
+    let selectedProduct = null;
+    let selectedCategory = 'FRESH_GRAM';
+    let timeMode = 'auto'; // 'auto' | 'manual'
+    let cameraMode = 'scanner'; // 'scanner' | 'fresh'
+    let mediaStream = null;
+    let codeReader = null;
+    let isScanningActive = false;
+    let torchEnabled = false;
+    let currentPhotoDataUrl = null;
+    let currentPhotoRawCanvas = null;
+    let gpsState = {
+      lat: null,
+      lng: null,
+      street: 'Menunggu sinyal GPS...',
+      fullAddress: 'Lokasi belum terkunci'
+    };
+    let bsRecords = [];
 
-/* ============================================================
-   INIT APP
-============================================================ */
-async function initApp(){
-  await openDB();
-  await renderHistory();
-  updateOnline();
+    /*************************************************************************
+     * 3. INDEXEDDB ENGINE (BABS_Offline_DB)
+     *************************************************************************/
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('BABS_Offline_DB', 2);
 
-  // Load produk & plano (butuh online)
-  if(navigator.onLine){
-    toast('Memuat master data...');
-    state.products = await loadMasterData();
-    state.planos = await loadMasterPlano();
-    toast(`Master data: ${state.products.length} produk`);
-  } else {
-    toast('Offline: master data tidak dimuat. Gunakan data cache? (belum diimplementasi)');
-  }
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('bs_records')) {
+            database.createObjectStore('bs_records', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('master_products')) {
+            database.createObjectStore('master_products', { keyPath: 'plu' });
+          }
+          if (!database.objectStoreNames.contains('master_users')) {
+            database.createObjectStore('master_users', { keyPath: 'user_code' });
+          }
+          if (!database.objectStoreNames.contains('master_plano')) {
+            database.createObjectStore('master_plano', { keyPath: 'plu' });
+          }
+          if (!database.objectStoreNames.contains('app_settings')) {
+            database.createObjectStore('app_settings', { keyPath: 'key' });
+          }
+        };
 
-  // GPS otomatis saat masuk
-  refreshGps();
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
 
-  // Inisialisasi Google API
-  try{
-    await initGapi();
-    initTokenClient();
-    const saved = localStorage.getItem('g_access');
-    if(saved){ state.accessToken = saved; gapi.client.setToken({ access_token: saved }); }
-  } catch(e){ console.warn('GAPI init:', e); }
-}
+        request.onerror = (event) => {
+          console.error('IndexedDB Error:', event.target.error);
+          reject(event.target.error);
+        };
+      });
+    }
 
-/* ============================================================
-   SERVICE WORKER (opsional, untuk PWA)
-   — aktifkan jika ingin install ke home screen
-============================================================ */
-if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
-    // navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
-</script>
+    function dbPut(storeName, value) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve(false);
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(value);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbBulkPut(storeName, items) {
+      return new Promise((resolve, reject) => {
+        if (!db || !items.length) return resolve(true);
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        items.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function dbGetSetting(key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction('app_settings', 'readonly');
+        const req = tx.objectStore('app_settings').get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(key);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      });
+    }
+
+    function dbClear(storeName) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).clear();
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      });
+    }
+
+    /*************************************************************************
+     * 4. SINKRONISASI GOOGLE SHEETS (Master Data, Master Plano, Master User)
+     *************************************************************************/
+    function parseCSV(text) {
+      const rows = [];
+      let current = '';
+      let inQuotes = false;
+      let row = [];
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === ',' && !inQuotes) {
+          row.push(current.trim());
+          current = '';
+        } else if ((char === '\r' || char === '\n') && !inQuotes) {
+          if (char === '\r' && nextChar === '\n') i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          current = '';
+        } else {
+          current += char;
+        }
+      }
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function fetchGoogleSheetCSV(sheetId) {
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const csvText = await response.text();
+      if (csvText.includes('<!DOCTYPE html>') || csvText.includes('ServiceLogin')) {
+        throw new Error('Sheet memerlukan akses publik');
+      }
+      return parseCSV(csvText);
+    }
+
+    async function syncAllGoogleSheets(showNotification = false) {
+      if (!navigator.onLine) {
+        if (showNotification) showToast('Perangkat sedang Offline. Menggunakan cache IndexedDB.', 'warning');
+        return;
+      }
+
+      try {
+        if (showNotification) showToast('Menyinkronkan Master Data, Plano & User...', 'info');
+
+        // 1. Sync Master User
+        try {
+          const userRows = await fetchGoogleSheetCSV(SHEET_IDS.MASTER_USER);
+          if (userRows.length > 1) {
+            const headers = userRows[0].map(h => h.toLowerCase().trim());
+            const parsedUsers = userRows.slice(1).map(r => {
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = r[idx] || '');
+              return {
+                user_code: String(obj.user_code || obj.nik || r[0] || '').trim(),
+                user_name: String(obj.user_name || obj.nama || r[1] || '').trim(),
+                password: String(obj.password || obj.pass || r[2] || '').trim(),
+                sec_level: String(obj.sec_level || r[3] || '9').trim(),
+                kd_store: String(obj.kd_store || r[4] || 'AM024').trim(),
+                nlimit: Number(String(obj.nlimit || r[5] || '100000').replace(/[^0-9]/g, '')) || 100000
+              };
+            }).filter(u => u.user_code);
+
+            if (parsedUsers.length > 0) {
+              masterUsers = parsedUsers;
+              await dbBulkPut('master_users', parsedUsers);
+            }
+          }
+        } catch (e) {
+          console.warn('Fallback Master User aktif:', e.message);
+        }
+
+        // 2. Sync Master Plano MM BJK
+        try {
+          const planoRows = await fetchGoogleSheetCSV(SHEET_IDS.MASTER_PLANO);
+          if (planoRows.length > 1) {
+            const headers = planoRows[0].map(h => h.toLowerCase().trim());
+            const parsedPlano = planoRows.slice(1).map(r => {
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = r[idx] || '');
+              const plu = String(obj.plu || r[0] || '').trim();
+              const planoVal = String(
+                obj.planogram || obj.plano || obj.shelving || obj.kode_plano || r.slice(1).filter(Boolean).join('-')
+              ).trim();
+              return { plu, planogram: planoVal };
+            }).filter(p => p.plu && p.planogram);
+
+            if (parsedPlano.length > 0) {
+              parsedPlano.forEach(p => masterPlanoMap.set(p.plu, p.planogram));
+              await dbBulkPut('master_plano', parsedPlano);
+            }
+          }
+        } catch (e) {
+          console.warn('Fallback Master Plano aktif:', e.message);
+        }
+
+        // 3. Sync Master Data Produk
+        try {
+          const prodRows = await fetchGoogleSheetCSV(SHEET_IDS.MASTER_DATA);
+          if (prodRows.length > 1) {
+            const headers = prodRows[0].map(h => h.toLowerCase().trim());
+            const parsedProds = prodRows.slice(1).map(r => {
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = r[idx] || '');
+              const plu = String(obj.plu || r[0] || '').trim();
+              const rawPlano = String(obj.planogram || '').trim();
+              const resolvedPlano = rawPlano || masterPlanoMap.get(plu) || 'BELUM TERPETAKAN';
+              const descp = String(obj.descp || obj.nama_produk || r[1] || '').trim();
+              const deptRaw = String(obj.dept || obj.divisi || '').toUpperCase();
+
+              let defaultCat = 'FOOD_PACK';
+              if (deptRaw.includes('FRESH') || deptRaw.includes('BUAH') || deptRaw.includes('SAYUR')) {
+                defaultCat = descp.includes('KG') || descp.includes('TIMBANG') ? 'FRESH_GRAM' : 'FRESH_PACK';
+              } else if (deptRaw.includes('NON')) {
+                defaultCat = 'NON_FOOD_PACK';
+              }
+
+              return {
+                plu,
+                descp,
+                s_descp: String(obj.s_descp || descp).trim(),
+                barcode: String(obj.barcode || obj.ean || plu).trim(),
+                dept: deptRaw || 'FOOD',
+                avg_cost: Number(String(obj.avg_cost || obj.hpp || '0').replace(/[^0-9.]/g, '')) || 0,
+                retur_h: String(obj.retur_h || '-').trim(),
+                isi2: Number(obj.isi2 || 1) || 1,
+                planogram: resolvedPlano,
+                default_cat: defaultCat
+              };
+            }).filter(p => p.plu && p.descp);
+
+            if (parsedProds.length > 0) {
+              // Gabungkan dengan sample produk Fresh bila belum ada di sheet
+              const existingPlus = new Set(parsedProds.map(p => p.plu));
+              const extraFresh = DEFAULT_MASTER_PRODUCTS.filter(d => !existingPlus.has(d.plu)).map(d => ({
+                ...d,
+                planogram: d.planogram || masterPlanoMap.get(d.plu) || 'FRESH-DISPLAY'
+              }));
+              masterProducts = [...parsedProds, ...extraFresh];
+              await dbBulkPut('master_products', masterProducts);
+            }
+          }
+        } catch (e) {
+          console.warn('Fallback Master Data aktif:', e.message);
+        }
+
+        updateMasterUIStats();
+        if (showNotification) showToast('Sinkronisasi Master Data & Planogram berhasil!', 'success');
+      } catch (err) {
+        if (showNotification) showToast('Menggunakan data Master lokal (IndexedDB).', 'info');
+      }
+    }
+
+    async function loadMasterDataFromDB() {
+      // Muat Master User
+      const savedUsers = await dbGetAll('master_users');
+      if (savedUsers.length > 0) {
+        masterUsers = savedUsers;
+      } else {
+        masterUsers = [...DEFAULT_MASTER_USERS];
+        await dbBulkPut('master_users', masterUsers);
+      }
+
+      // Muat Master Plano
+      const savedPlano = await dbGetAll('master_plano');
+      if (savedPlano.length > 0) {
+        savedPlano.forEach(p => masterPlanoMap.set(p.plu, p.planogram));
+      } else {
+        DEFAULT_MASTER_PLANO.forEach(p => masterPlanoMap.set(p.plu, p.planogram));
+        await dbBulkPut('master_plano', DEFAULT_MASTER_PLANO);
+      }
+
+      // Muat Master Products & Relasikan ke Master Plano
+      const savedProds = await dbGetAll('master_products');
+      if (savedProds.length > 0) {
+        masterProducts = savedProds.map(p => ({
+          ...p,
+          planogram: p.planogram && p.planogram !== 'BELUM TERPETAKAN'
+            ? p.planogram
+            : (masterPlanoMap.get(p.plu) || 'BELUM TERPETAKAN')
+        }));
+      } else {
+        masterProducts = DEFAULT_MASTER_PRODUCTS.map(p => ({
+          ...p,
+          planogram: p.planogram || masterPlanoMap.get(p.plu) || 'BELUM TERPETAKAN'
+        }));
+        await dbBulkPut('master_products', masterProducts);
+      }
+
+      updateMasterUIStats();
+    }
+
+    function updateMasterUIStats() {
+      document.getElementById('masterUserCountLabel').textContent = `${masterUsers.length} Akun Terdaftar (Siap Offline)`;
+      document.getElementById('masterProductCountBadge').textContent = `${masterProducts.length} SKU`;
+
+      const hintContainer = document.getElementById('userHintList');
+      hintContainer.innerHTML = masterUsers.map(u => `
+        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <span><strong>${u.user_code}</strong> • ${u.user_name}</span>
+          <span class="text-emerald-700 font-bold">Pass: ${u.password}</span>
+        </div>
+      `).join('');
+
+      const dbStatsEl = document.getElementById('dbStatsSummary');
+      if (dbStatsEl) {
+        dbStatsEl.innerHTML = `
+          • Master Produk: <strong>${masterProducts.length} SKU</strong><br>
+          • Master Planogram: <strong>${masterPlanoMap.size} Lokasi Rak</strong><br>
+          • Master User: <strong>${masterUsers.length} User</strong><br>
+          • Transaksi BS Tersimpan: <strong>${bsRecords.length} Item</strong>
+        `;
+      }
+    }
+
+    /*************************************************************************
+     * 5. LOGO CUSTOM UPLOAD & REAL-TIME CLOCK + PEWAKTU MANUAL
+     *************************************************************************/
+    async function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        applyCustomLogo(dataUrl);
+        await dbPut('app_settings', { key: 'custom_logo', value: dataUrl });
+        showToast('Logo aplikasi berhasil diperbarui & disimpan offline!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCustomLogo(dataUrl) {
+      if (!dataUrl) return;
+      const headerImg = document.getElementById('headerLogoImg');
+      const defaultSvg = document.getElementById('defaultLogoSvg');
+      headerImg.src = dataUrl;
+      headerImg.classList.remove('hidden');
+      defaultSvg.classList.add('hidden');
+
+      const loginImg = document.getElementById('loginLogoImg');
+      const loginIcon = document.getElementById('loginDefaultIcon');
+      if (loginImg && loginIcon) {
+        loginImg.src = dataUrl;
+        loginImg.classList.remove('hidden');
+        loginIcon.classList.add('hidden');
+      }
+    }
+
+    function startLiveClock() {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      function tick() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+
+        const dayName = days[now.getDay()];
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mon = months[now.getMonth()];
+        const yyyy = now.getFullYear();
+
+        document.getElementById('liveClockTime').textContent = `${hh}:${mm}:${ss} WIB`;
+        document.getElementById('liveClockDate').textContent = `${dayName}, ${dd} ${mon} ${yyyy}`;
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function setTimeMode(mode) {
+      timeMode = mode;
+      const autoBtn = document.getElementById('timeAutoBtn');
+      const manualBtn = document.getElementById('timeManualBtn');
+      const manualFields = document.getElementById('manualTimeFields');
+
+      if (mode === 'auto') {
+        autoBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition';
+        manualBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        manualFields.classList.add('hidden');
+      } else {
+        manualBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition';
+        autoBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        manualFields.classList.remove('hidden');
+
+        // Isi default tanggal & jam sekarang jika masih kosong
+        const now = new Date();
+        const dateInput = document.getElementById('manualDateInput');
+        const timeInput = document.getElementById('manualTimeInput');
+        if (!dateInput.value) {
+          dateInput.value = now.toISOString().split('T')[0];
+        }
+        if (!timeInput.value) {
+          timeInput.value = now.toTimeString().slice(0, 8);
+        }
+      }
+      refreshCurrentPhotoWatermark();
+    }
+
+    function getActiveTimestampString() {
+      if (timeMode === 'manual') {
+        const dVal = document.getElementById('manualDateInput').value;
+        const tVal = document.getElementById('manualTimeInput').value || '00:00:00';
+        if (dVal) {
+          const [y, m, d] = dVal.split('-');
+          return `${d}/${m}/${y} ${tVal.length === 5 ? tVal + ':00' : tVal} WIB`;
+        }
+      }
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}:${ss} WIB`;
+    }
+
+    /*************************************************************************
+     * 6. AUTENTIKASI LOGIN (Master User)
+     *************************************************************************/
+    function togglePasswordVisibility() {
+      const input = document.getElementById('loginPassword');
+      const icon = document.getElementById('passEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const code = document.getElementById('loginUserCode').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+
+      const foundUser = masterUsers.find(u => u.user_code === code && u.password === pass);
+      if (!foundUser) {
+        showToast('Kode User atau Password tidak sesuai dengan Master User!', 'error');
+        return;
+      }
+
+      currentUser = foundUser;
+      await dbPut('app_settings', { key: 'active_session', value: foundUser });
+      applySessionUI();
+      showToast(`Selamat bertugas! Kode User ${foundUser.user_code} terverifikasi.`, 'success');
+    }
+
+    function applySessionUI() {
+      if (!currentUser) return;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+
+      document.getElementById('headerStoreCode').textContent = currentUser.kd_store || 'AM024';
+      document.getElementById('sessionUserCode').textContent = currentUser.user_code;
+      document.getElementById('sessionStoreText').textContent = currentUser.kd_store || 'AM024';
+      document.getElementById('sessionLimitText').textContent = formatRupiah(currentUser.nlimit || 100000);
+
+      const isSupervisor = String(currentUser.sec_level) === '99';
+      const roleEl = document.getElementById('sessionRoleBadge');
+      roleEl.textContent = isSupervisor ? 'Supervisor (Lvl 99)' : 'Staff Toko (Lvl 9)';
+      roleEl.className = isSupervisor
+        ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]'
+        : 'px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]';
+
+      // Aktifkan GPS otomatis setelah login
+      refreshGpsLocation(false);
+    }
+
+    async function handleLogout() {
+      stopCamera();
+      currentUser = null;
+      await dbDelete('app_settings', 'active_session');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      showToast('Anda telah keluar dari sesi aplikasi.', 'info');
+    }
+
+    /*************************************************************************
+     * 7. GPS KOORDINAT & REVERSE GEOCODING NAMA JALAN
+     *************************************************************************/
+    function refreshGpsLocation(manualTrigger = false) {
+      const streetEl = document.getElementById('gpsStreetName');
+      const coordsEl = document.getElementById('gpsCoordsText');
+
+      if (!('geolocation' in navigator)) {
+        streetEl.textContent = 'Perangkat tidak mendukung GPS';
+        return;
+      }
+
+      if (manualTrigger) {
+        streetEl.textContent = 'Mencari titik koordinat GPS akurat...';
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          gpsState.lat = lat;
+          gpsState.lng = lng;
+          coordsEl.textContent = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)} (±${Math.round(pos.coords.accuracy)}m)`;
+
+          // Simpan koordinat terakhir ke IndexedDB sebagai fallback offline
+          await dbPut('app_settings', { key: 'last_gps_coords', value: { lat, lng } });
+
+          if (navigator.onLine) {
+            try {
+              const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+              const res = await fetch(url, {
+                headers: { 'Accept-Language': 'id' }
+              });
+              const data = await res.json();
+              const addr = data.address || {};
+              const road = addr.road || addr.pedestrian || addr.residential || addr.suburb || addr.village || 'Jalan Tidak Bernama';
+              const district = addr.suburb || addr.city_district || addr.town || addr.city || '';
+              const city = addr.city || addr.county || addr.state || '';
+
+              const formattedStreet = [road, district, city].filter(Boolean).join(', ');
+              gpsState.street = formattedStreet || data.display_name || `Koordinat ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+              gpsState.fullAddress = data.display_name || gpsState.street;
+
+              streetEl.textContent = gpsState.street;
+              await dbPut('app_settings', { key: 'last_gps_street', value: gpsState.street });
+              refreshCurrentPhotoWatermark();
+              if (manualTrigger) showToast('Lokasi GPS & nama jalan berhasil diperbarui!', 'success');
+            } catch (e) {
+              const cachedStreet = await dbGetSetting('last_gps_street');
+              gpsState.street = cachedStreet || `GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+              streetEl.textContent = gpsState.street;
+            }
+          } else {
+            const cachedStreet = await dbGetSetting('last_gps_street');
+            gpsState.street = cachedStreet || `GPS Offline (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+            streetEl.textContent = gpsState.street;
+          }
+        },
+        async (err) => {
+          const cachedStreet = await dbGetSetting('last_gps_street');
+          const cachedCoords = await dbGetSetting('last_gps_coords');
+          if (cachedStreet) {
+            gpsState.street = cachedStreet;
+            streetEl.textContent = `${cachedStreet} (Cache Terakhir)`;
+          } else {
+            gpsState.street = 'Area Toko MM BJK (Izin GPS Nonaktif)';
+            streetEl.textContent = gpsState.street;
+          }
+          if (cachedCoords) {
+            gpsState.lat = cachedCoords.lat;
+            gpsState.lng = cachedCoords.lng;
+            coordsEl.textContent = `Lat: ${cachedCoords.lat.toFixed(6)}, Lng: ${cachedCoords.lng.toFixed(6)}`;
+          }
+          if (manualTrigger) showToast('Gagal membaca GPS. Pastikan izin lokasi HP aktif.', 'warning');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
+
+    /*************************************************************************
+     * 8. KAMERA HD (ON/OFF), BARCODE SCANNER PRIORITAS, & WATERMARK CANVAS
+     *************************************************************************/
+    async function toggleCamera() {
+      if (mediaStream) {
+        stopCamera();
+      } else {
+        await startCamera();
+      }
+    }
+
+    async function startCamera() {
+      try {
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920, min: 1280 },
+            height: { ideal: 1080, min: 720 },
+            focusMode: { ideal: 'continuous' }
+          }
+        };
+
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const videoEl = document.getElementById('cameraVideo');
+        videoEl.srcObject = mediaStream;
+        await videoEl.play();
+
+        // Update UI Kamera ON
+        videoEl.classList.remove('hidden');
+        document.getElementById('cameraOffPlaceholder').classList.add('hidden');
+        document.getElementById('cameraOverlayGuide').classList.remove('hidden');
+        document.getElementById('camResBadge').classList.remove('hidden');
+
+        const toggleBtn = document.getElementById('cameraToggleBtn');
+        toggleBtn.className = 'btn-touch px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-2 border border-rose-400/30';
+        document.getElementById('cameraToggleIcon').className = 'fas fa-video-slash';
+        document.getElementById('cameraToggleText').textContent = 'Kamera OFF';
+        document.getElementById('camStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+
+        // Cek dukungan Flash/Torch & Resolusi Aktual
+        const track = mediaStream.getVideoTracks()[0];
+        const settings = track.getSettings();
+        if (settings.width && settings.height) {
+          document.getElementById('camResBadge').textContent = `${settings.width}x${settings.height} • Tajam`;
+        }
+
+        const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+        if (capabilities.torch) {
+          const torchBtn = document.getElementById('toggleTorchBtn');
+          torchBtn.classList.remove('hidden');
+          torchBtn.classList.add('inline-flex');
+        }
+
+        updateCameraFilters();
+
+        if (cameraMode === 'scanner') {
+          startBarcodeScannerLoop();
+        }
+      } catch (err) {
+        console.error('Camera Error:', err);
+        showToast('Tidak dapat mengakses kamera. Pastikan izin kamera di browser HP diizinkan.', 'error');
+      }
+    }
+
+    function stopCamera() {
+      isScanningActive = false;
+      if (codeReader) {
+        try { codeReader.reset(); } catch (e) {}
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+
+      const videoEl = document.getElementById('cameraVideo');
+      videoEl.srcObject = null;
+      videoEl.classList.add('hidden');
+
+      document.getElementById('cameraOffPlaceholder').classList.remove('hidden');
+      document.getElementById('cameraOverlayGuide').classList.add('hidden');
+      document.getElementById('camResBadge').classList.add('hidden');
+      document.getElementById('toggleTorchBtn').classList.add('hidden');
+
+      const toggleBtn = document.getElementById('cameraToggleBtn');
+      toggleBtn.className = 'btn-touch px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/50 flex items-center gap-2 border border-emerald-400/30';
+      document.getElementById('cameraToggleIcon').className = 'fas fa-video';
+      document.getElementById('cameraToggleText').textContent = 'Kamera ON';
+      document.getElementById('camStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      torchEnabled = false;
+    }
+
+    function setCameraMode(mode) {
+      cameraMode = mode;
+      const scanBtn = document.getElementById('modeScannerBtn');
+      const freshBtn = document.getElementById('modeFreshBtn');
+      const reticle = document.getElementById('scannerReticle');
+      const freshBadge = document.getElementById('freshGuideBadge');
+
+      if (mode === 'scanner') {
+        scanBtn.className = 'btn-touch py-1.5 px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow';
+        freshBtn.className = 'btn-touch py-1.5 px-2.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5';
+        reticle.classList.remove('hidden');
+        freshBadge.classList.add('hidden');
+        if (mediaStream && !isScanningActive) startBarcodeScannerLoop();
+      } else {
+        freshBtn.className = 'btn-touch py-1.5 px-2.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow';
+        scanBtn.className = 'btn-touch py-1.5 px-2.5 rounded-lg text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5';
+        reticle.classList.add('hidden');
+        freshBadge.classList.remove('hidden');
+        isScanningActive = false;
+      }
+    }
+
+    async function toggleTorch() {
+      if (!mediaStream) return;
+      const track = mediaStream.getVideoTracks()[0];
+      try {
+        torchEnabled = !torchEnabled;
+        await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+        const btn = document.getElementById('toggleTorchBtn');
+        btn.classList.toggle('bg-amber-500', torchEnabled);
+        btn.classList.toggle('text-slate-950', torchEnabled);
+      } catch (e) {
+        showToast('Flash/Senter tidak didukung pada kamera ini.', 'warning');
+      }
+    }
+
+    function updateCameraFilters() {
+      const brightness = document.getElementById('brightnessSlider').value;
+      const sharpness = document.getElementById('sharpnessSlider').value;
+
+      document.getElementById('brightnessValText').textContent = `${brightness}%`;
+      document.getElementById('sharpnessValText').textContent = `${sharpness}%`;
+
+      const videoEl = document.getElementById('cameraVideo');
+      // Meningkatkan kecerahan & kontras/saturasi ringan agar preview tajam
+      videoEl.style.filter = `brightness(${brightness}%) contrast(${sharpness}%) saturate(106%)`;
+    }
+
+    // Pemindai Barcode Prioritas (Native BarcodeDetector + ZXing Fallback)
+    async function startBarcodeScannerLoop() {
+      if (!mediaStream || cameraMode !== 'scanner') return;
+      isScanningActive = true;
+      const videoEl = document.getElementById('cameraVideo');
+
+      // Gunakan Native BarcodeDetector jika tersedia di Chrome Android (sangat cepat)
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
+          });
+
+          const scanFrame = async () => {
+            if (!isScanningActive || !mediaStream || cameraMode !== 'scanner') return;
+            if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+              try {
+                const barcodes = await detector.detect(videoEl);
+                if (barcodes.length > 0) {
+                  const rawCode = barcodes[0].rawValue;
+                  handleDetectedBarcode(rawCode);
+                  // Jeda 1.8 detik agar tidak double-scan beruntun
+                  await new Promise(r => setTimeout(r, 1800));
+                }
+              } catch (e) {}
+            }
+            if (isScanningActive) requestAnimationFrame(scanFrame);
+          };
+          requestAnimationFrame(scanFrame);
+          return;
+        } catch (err) {
+          console.warn('Fallback ke ZXing scanner');
+        }
+      }
+
+      // Fallback ZXing Library
+      if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+        if (!codeReader) codeReader = new ZXing.BrowserMultiFormatReader();
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+
+        const zxingLoop = async () => {
+          if (!isScanningActive || !mediaStream || cameraMode !== 'scanner') return;
+          if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+            tempCanvas.width = videoEl.videoWidth;
+            tempCanvas.height = videoEl.videoHeight;
+            tempCtx.drawImage(videoEl, 0, 0, tempCanvas.width, tempCanvas.height);
+            try {
+              const result = await codeReader.decodeFromImageUrl(tempCanvas.toDataURL('image/jpeg', 0.8));
+              if (result && result.text) {
+                handleDetectedBarcode(result.text);
+                await new Promise(r => setTimeout(r, 1800));
+              }
+            } catch (e) {}
+          }
+          if (isScanningActive) setTimeout(zxingLoop, 450);
+        };
+        zxingLoop();
+      }
+    }
+
+    function handleDetectedBarcode(code) {
+      const cleanCode = String(code).trim();
+      if (!cleanCode) return;
+
+      // Bunyikan beep konfirmasi ringan dengan Web Audio API (tanpa file eksternal)
+      playBeepTone();
+
+      const matched = masterProducts.find(
+        p => p.barcode === cleanCode || p.plu === cleanCode
+      );
+
+      if (matched) {
+        selectProduct(matched);
+        showToast(`Barcode Terdeteksi: ${matched.descp}`, 'success');
+      } else {
+        document.getElementById('productSearchInput').value = cleanCode;
+        handleProductSearch(cleanCode);
+        showToast(`Barcode ${cleanCode} terbaca, silakan cek/pilih produk.`, 'warning');
+      }
+    }
+
+    function playBeepTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) {}
+    }
+
+    // Pengambilan Foto Resolusi Asli Stream (Bukan Screenshot) + Penajaman + Watermark
+    async function captureHighResPhoto() {
+      if (!mediaStream) {
+        showToast('Nyalakan Kamera ON terlebih dahulu untuk mengambil foto!', 'warning');
+        await startCamera();
+        return;
+      }
+
+      const videoEl = document.getElementById('cameraVideo');
+      if (videoEl.readyState < 2) {
+        showToast('Kamera sedang bersiap, coba tekan jepret sesaat lagi.', 'info');
+        return;
+      }
+
+      const width = videoEl.videoWidth || 1280;
+      const height = videoEl.videoHeight || 720;
+
+      // Simpan frame mentah beresolusi penuh agar watermark bisa di-update jika produk/waktu diubah
+      const rawCanvas = document.createElement('canvas');
+      rawCanvas.width = width;
+      rawCanvas.height = height;
+      const rawCtx = rawCanvas.getContext('2d');
+
+      const brightness = document.getElementById('brightnessSlider').value;
+      const sharpness = document.getElementById('sharpnessSlider').value;
+      rawCtx.filter = `brightness(${brightness}%) contrast(${sharpness}%) saturate(106%)`;
+      rawCtx.drawImage(videoEl, 0, 0, width, height);
+      rawCtx.filter = 'none';
+
+      // Terapkan Unsharp Mask / Edge Enhancement ringan untuk ketajaman ekstra
+      applySharpenFilter(rawCtx, width, height, 0.22);
+
+      currentPhotoRawCanvas = rawCanvas;
+      renderWatermarkedCanvas();
+      playBeepTone();
+      showToast('Foto bukti HD berhasil dijepret & diberi watermark!', 'success');
+    }
+
+    // Kernel Konvolusi Penajaman Gambar (Agar tidak blur)
+    function applySharpenFilter(ctx, w, h, mix) {
+      try {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const copy = new Uint8ClampedArray(data);
+        const kernel = [0, -1, 0, -1, 5, -1, 0, -1, 0];
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              let sum = 0;
+              let kIdx = 0;
+              for (let ky = -1; ky <= 1; ky++) {
+                for (let kx = -1; kx <= 1; kx++) {
+                  const pIdx = ((y + ky) * w + (x + kx)) * 4 + c;
+                  sum += copy[pIdx] * kernel[kIdx++];
+                }
+              }
+              data[idx + c] = copy[idx + c] * (1 - mix) + sum * mix;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } catch (e) {
+        // Lewati jika memori perangkat rendah
+      }
+    }
+
+    /**
+     * RENDER WATERMARK PERMANEN PADA FOTO:
+     * Wajib berisi:
+     * 1. Tanggal dan Jam
+     * 2. Nama Toko
+     * 3. Nama Produk
+     * 4. Nama Lokasi / Nama Jalan
+     * (TANPA menampilkan Nama User sesuai instruksi)
+     */
+    function renderWatermarkedCanvas() {
+      if (!currentPhotoRawCanvas) return;
+
+      const w = currentPhotoRawCanvas.width;
+      const h = currentPhotoRawCanvas.height;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const ctx = outCanvas.getContext('2d');
+
+      // Gambar foto tajam dasar
+      ctx.drawImage(currentPhotoRawCanvas, 0, 0);
+
+      // Siapkan teks watermark (Tanpa nama user!)
+      const timestampText = getActiveTimestampString();
+      const storeCode = currentUser ? currentUser.kd_store : 'AM024';
+      const storeNameText = `TOKO ${storeCode} - MINIMARKET BJK`;
+      const productText = selectedProduct
+        ? `${selectedProduct.descp} (PLU: ${selectedProduct.plu})`
+        : 'PRODUK BROKEN STOCK (BELUM DIPILIH)';
+      const locationText = gpsState.street || 'Lokasi GPS Toko';
+      const coordsSubText = (gpsState.lat && gpsState.lng)
+        ? `GPS: ${gpsState.lat.toFixed(6)}, ${gpsState.lng.toFixed(6)}`
+        : '';
+
+      // Skala font proporsional terhadap resolusi foto HD
+      const scale = Math.max(w / 1000, 0.85);
+      const pad = Math.round(22 * scale);
+      const lineGap = Math.round(28 * scale);
+      const boxHeight = Math.round((coordsSubText ? 156 : 132) * scale);
+
+      // Background gradient gelap semi-transparan di bagian bawah foto
+      const grad = ctx.createLinearGradient(0, h - boxHeight - 20, 0, h);
+      grad.addColorStop(0, 'rgba(2, 6, 23, 0.0)');
+      grad.addColorStop(0.22, 'rgba(2, 6, 23, 0.78)');
+      grad.addColorStop(1, 'rgba(2, 6, 23, 0.94)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, h - boxHeight - 20, w, boxHeight + 20);
+
+      // Garis aksen hijau emerald di sisi kiri watermark
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(pad, h - boxHeight + Math.round(10 * scale), Math.round(6 * scale), boxHeight - Math.round(22 * scale));
+
+      const textX = pad + Math.round(18 * scale);
+      let textY = h - boxHeight + Math.round(30 * scale);
+
+      // Baris 1: Tanggal & Jam + Nama Toko
+      ctx.font = `bold ${Math.round(20 * scale)}px "Inter", sans-serif`;
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`📅 ${timestampText}   |   🏪 ${storeNameText}`, textX, textY);
+
+      // Baris 2: Nama Produk
+      textY += lineGap;
+      ctx.font = `800 ${Math.round(22 * scale)}px "Inter", sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      const truncatedProd = productText.length > 52 ? productText.slice(0, 50) + '...' : productText;
+      ctx.fillText(`📦 ${truncatedProd}`, textX, textY);
+
+      // Baris 3: Nama Lokasi / Nama Jalan
+      textY += lineGap;
+      ctx.font = `600 ${Math.round(18 * scale)}px "Inter", sans-serif`;
+      ctx.fillStyle = '#fde047';
+      const truncatedLoc = locationText.length > 62 ? locationText.slice(0, 60) + '...' : locationText;
+      ctx.fillText(`📍 ${truncatedLoc}`, textX, textY);
+
+      // Baris 4: Koordinat GPS (jika terkunci)
+      if (coordsSubText) {
+        textY += Math.round(24 * scale);
+        ctx.font = `500 ${Math.round(15 * scale)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(coordsSubText, textX, textY);
+      }
+
+      // Simpan sebagai JPG kualitas tinggi (0.92)
+      currentPhotoDataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
+
+      // Tampilkan di strip preview
+      document.getElementById('capturedThumbImg').src = currentPhotoDataUrl;
+      document.getElementById('capturedMetaSummary').textContent = `${timestampText} • ${locationText}`;
+      document.getElementById('capturedPreviewStrip').classList.remove('hidden');
+      document.getElementById('previewLastCaptureBtn').classList.remove('hidden');
+    }
+
+    function refreshCurrentPhotoWatermark() {
+      if (currentPhotoRawCanvas) {
+        renderWatermarkedCanvas();
+      }
+    }
+
+    function clearCurrentPhoto() {
+      currentPhotoDataUrl = null;
+      currentPhotoRawCanvas = null;
+      document.getElementById('capturedPreviewStrip').classList.add('hidden');
+      document.getElementById('previewLastCaptureBtn').classList.add('hidden');
+    }
+
+    function openCurrentPhotoModal() {
+      if (!currentPhotoDataUrl) return;
+      const fname = buildPhotoFilename(selectedProduct ? selectedProduct.plu : 'ITEM');
+      openPhotoModalWithData(currentPhotoDataUrl, fname);
+    }
+
+    function openPhotoModalWithData(dataUrl, filename) {
+      document.getElementById('modalPreviewImg').src = dataUrl;
+      document.getElementById('modalPhotoFilename').textContent = filename;
+      document.getElementById('modalDownloadJpgBtn').onclick = () => triggerDownloadDataUrl(dataUrl, filename);
+
+      const modal = document.getElementById('photoPreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photoPreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buildPhotoFilename(plu) {
+      const store = currentUser ? currentUser.kd_store : 'AM024';
+      const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      return `BS_${store}_${plu}_${stamp}.jpg`;
+    }
+
+    function downloadCurrentJpg() {
+      if (!currentPhotoDataUrl) {
+        showToast('Belum ada foto bukti yang diambil.', 'warning');
+        return;
+      }
+      const fname = buildPhotoFilename(selectedProduct ? selectedProduct.plu : 'BS');
+      triggerDownloadDataUrl(currentPhotoDataUrl, fname);
+      showToast('Foto JPG ber-watermark berhasil diunduh!', 'success');
+    }
+
+    function triggerDownloadDataUrl(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    /*************************************************************************
+     * 9. PENCARIAN PRODUK (PLU, Barcode, Nama Produk) & PLANOGRAM
+     *************************************************************************/
+    function handleProductSearch(query) {
+      const q = query.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const dropdown = document.getElementById('searchResultsDropdown');
+
+      clearBtn.classList.toggle('hidden', q.length === 0);
+
+      if (q.length === 0) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = masterProducts.filter(p =>
+        p.plu.toLowerCase().includes(q) ||
+        p.barcode.toLowerCase().includes(q) ||
+        p.descp.toLowerCase().includes(q) ||
+        (p.s_descp && p.s_descp.toLowerCase().includes(q))
+      ).slice(0, 15);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-500">
+            Produk "<strong>${escapeHtml(query)}</strong>" tidak ditemukan di Master Data.
+          </div>
+        `;
+      } else {
+        dropdown.innerHTML = matches.map(p => `
+          <button type="button" onclick='selectProductByPlu("${p.plu}")' class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.descp)}</div>
+              <div class="text-[11px] font-mono text-slate-500 mt-0.5">
+                PLU: <span class="text-emerald-700 font-bold">${p.plu}</span> • BC: ${p.barcode} • Plano: <span class="text-slate-700">${p.planogram}</span>
+              </div>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${p.dept}</span>
+          </button>
+        `).join('');
+      }
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectProductByPlu(plu) {
+      const prod = masterProducts.find(p => p.plu === plu);
+      if (prod) selectProduct(prod);
+    }
+
+    function selectProduct(prod) {
+      selectedProduct = prod;
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      document.getElementById('productSearchInput').value = `${prod.plu} - ${prod.descp}`;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+
+      // Relasi otomatis ke Master Plano jika belum terisi
+      const planoDisplay = (prod.planogram && prod.planogram !== 'BELUM TERPETAKAN')
+        ? prod.planogram
+        : (masterPlanoMap.get(prod.plu) || 'BELUM TERPETAKAN');
+
+      document.getElementById('selProdPlu').textContent = `PLU: ${prod.plu}`;
+      document.getElementById('selProdBarcode').textContent = `BC: ${prod.barcode}`;
+      document.getElementById('selProdDept').textContent = prod.dept || 'RETAIL';
+      document.getElementById('selProdName').textContent = prod.descp;
+      document.getElementById('selProdPlano').textContent = planoDisplay;
+      document.getElementById('selProdCost').textContent = formatRupiah(prod.avg_cost);
+      document.getElementById('selProdInfo').textContent = `Retur: ${prod.retur_h} • Isi: ${prod.isi2}`;
+
+      document.getElementById('selectedProductCard').classList.remove('hidden');
+
+      // Otomatis pilih kategori BS yang paling sesuai dengan jenis produk
+      if (prod.default_cat) {
+        selectBsCategory(prod.default_cat);
+      }
+
+      updateEstimatedLoss();
+      refreshCurrentPhotoWatermark();
+    }
+
+    function clearProductSearch() {
+      document.getElementById('productSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+    }
+
+    function resetSelectedProduct() {
+      selectedProduct = null;
+      clearProductSearch();
+      document.getElementById('selectedProductCard').classList.add('hidden');
+      updateEstimatedLoss();
+      refreshCurrentPhotoWatermark();
+    }
+
+    /*************************************************************************
+     * 10. PENGELOMPOKAN KATEGORI BS & VALIDASI QTY (Gram Bulat vs Pack/Pcs)
+     *************************************************************************/
+    function toggleLogicInfoBox() {
+      document.getElementById('logicInfoBox').classList.toggle('hidden');
+    }
+
+    function selectBsCategory(cat) {
+      selectedCategory = cat;
+
+      // Reset style semua tombol kategori
+      document.querySelectorAll('.bs-cat-btn').forEach(btn => {
+        btn.className = 'bs-cat-btn btn-touch p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition';
+      });
+
+      const activeBtn = document.getElementById(`catBtn_${cat}`);
+      if (activeBtn) {
+        activeBtn.className = 'bs-cat-btn btn-touch p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition shadow-xs';
+      }
+
+      const qtyLabel = document.getElementById('qtyInputLabel');
+      const qtyHelper = document.getElementById('qtyHelperText');
+      const unitSelect = document.getElementById('bsUnitSelect');
+      const qtyInput = document.getElementById('bsQtyInput');
+
+      if (cat === 'FRESH_GRAM') {
+        qtyLabel.textContent = 'Berat BS Fresh (Satuan Gram - Angka Bulat)';
+        qtyHelper.textContent = 'Input dalam GRAM (bukan Kg), tanpa koma atau titik (misal: 350).';
+        qtyInput.placeholder = 'Contoh: 350';
+        unitSelect.innerHTML = `<option value="Gram">Gram</option>`;
+      } else if (cat === 'FRESH_PACK') {
+        qtyLabel.textContent = 'Jumlah BS Fresh (Pack / Pcs)';
+        qtyHelper.textContent = 'Pilih satuan Pack atau Pcs untuk produk Fresh kemasan/satuan.';
+        qtyInput.placeholder = 'Contoh: 2';
+        unitSelect.innerHTML = `
+          <option value="Pack">Pack</option>
+          <option value="Pcs">Pcs</option>
+        `;
+      } else if (cat === 'FOOD_PACK') {
+        qtyLabel.textContent = 'Jumlah BS Food (Pcs / Pack)';
+        qtyHelper.textContent = 'Input kuantitas bilangan bulat dalam satuan Pcs atau Pack.';
+        qtyInput.placeholder = 'Contoh: 3';
+        unitSelect.innerHTML = `
+          <option value="Pcs">Pcs</option>
+          <option value="Pack">Pack</option>
+        `;
+      } else if (cat === 'NON_FOOD_PACK') {
+        qtyLabel.textContent = 'Jumlah BS Non Food (Pack / Pcs)';
+        qtyHelper.textContent = 'Input kuantitas bilangan bulat dalam satuan Pack atau Pcs.';
+        qtyInput.placeholder = 'Contoh: 1';
+        unitSelect.innerHTML = `
+          <option value="Pack">Pack</option>
+          <option value="Pcs">Pcs</option>
+        `;
+      }
+
+      sanitizeIntegerQty(qtyInput);
+    }
+
+    // Menolak koma, titik, minus, dan karakter non-digit secara ketat
+    function sanitizeIntegerQty(inputEl) {
+      const cleaned = inputEl.value.replace(/[^0-9]/g, '');
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+      updateEstimatedLoss();
+    }
+
+    function calculateItemLoss(product, category, qty) {
+      if (!product || !qty || qty <= 0) return 0;
+      const cost = Number(product.avg_cost) || 0;
+      if (category === 'FRESH_GRAM') {
+        // Konversi gram ke kilogram (qty / 1000 * harga per kg)
+        return Math.round((qty / 1000) * cost);
+      }
+      return Math.round(qty * cost);
+    }
+
+    function updateEstimatedLoss() {
+      const qty = parseInt(document.getElementById('bsQtyInput').value || '0', 10);
+      const loss = calculateItemLoss(selectedProduct, selectedCategory, qty);
+
+      document.getElementById('estimatedLossValue').textContent = formatRupiah(loss);
+
+      const limit = currentUser ? Number(currentUser.nlimit || 100000) : 100000;
+      const warnTag = document.getElementById('limitWarningTag');
+      warnTag.classList.toggle('hidden', loss <= limit);
+    }
+
+    /*************************************************************************
+     * 11. SIMPAN TRANSAKSI BS KE INDEXEDDB & RENDER DAFTAR BA
+     *************************************************************************/
+    const CATEGORY_LABELS = {
+      FRESH_GRAM: 'BS Fresh (Gram)',
+      FRESH_PACK: 'BS Fresh (Pack/Pcs)',
+      FOOD_PACK: 'BS Food (Pcs/Pack)',
+      NON_FOOD_PACK: 'BS Non Food (Pack/Pcs)'
+    };
+
+    async function saveBsRecord() {
+      if (!selectedProduct) {
+        showToast('Silakan pilih atau scan produk terlebih dahulu!', 'warning');
+        document.getElementById('productSearchInput').focus();
+        return;
+      }
+
+      const rawQty = document.getElementById('bsQtyInput').value.trim();
+      const qty = parseInt(rawQty, 10);
+      if (!qty || qty <= 0 || rawQty.includes('.') || rawQty.includes(',')) {
+        showToast('Masukkan Qty angka bulat lebih dari 0 (tanpa koma/titik)!', 'error');
+        document.getElementById('bsQtyInput').focus();
+        return;
+      }
+
+      // Pastikan watermark foto ter-render ulang dengan data produk & waktu final
+      if (currentPhotoRawCanvas) {
+        renderWatermarkedCanvas();
+      }
+
+      const unit = document.getElementById('bsUnitSelect').value;
+      const reason = document.getElementById('bsReasonSelect').value;
+      const timestamp = getActiveTimestampString();
+      const totalLoss = calculateItemLoss(selectedProduct, selectedCategory, qty);
+      const planogram = (selectedProduct.planogram && selectedProduct.planogram !== 'BELUM TERPETAKAN')
+        ? selectedProduct.planogram
+        : (masterPlanoMap.get(selectedProduct.plu) || 'BELUM TERPETAKAN');
+
+      const record = {
+        id: 'BS-' + Date.now(),
+        kd_store: currentUser ? currentUser.kd_store : 'AM024',
+        user_code: currentUser ? currentUser.user_code : '-',
+        plu: selectedProduct.plu,
+        barcode: selectedProduct.barcode,
+        descp: selectedProduct.descp,
+        dept: selectedProduct.dept,
+        planogram,
+        category: selectedCategory,
+        category_label: CATEGORY_LABELS[selectedCategory],
+        qty,
+        unit,
+        avg_cost: selectedProduct.avg_cost,
+        total_loss: totalLoss,
+        reason,
+        timestamp,
+        time_mode: timeMode,
+        location_street: gpsState.street,
+        gps_coords: (gpsState.lat && gpsState.lng) ? `${gpsState.lat.toFixed(6)}, ${gpsState.lng.toFixed(6)}` : '-',
+        photo_data_url: currentPhotoDataUrl || null,
+        synced: false,
+        created_at: new Date().toISOString()
+      };
+
+      await dbPut('bs_records', record);
+      bsRecords.unshift(record);
+      renderBsRecordsList();
+
+      // Reset form input item berikutnya
+      document.getElementById('bsQtyInput').value = '';
+      clearCurrentPhoto();
+      resetSelectedProduct();
+
+      showToast(`Item ${record.descp} tersimpan di IndexedDB!`, 'success');
+
+      // Jika online & webhook Drive dikonfigurasi, otomatis sinkronkan
+      if (navigator.onLine) {
+        autoSyncPendingRecords();
+      }
+    }
+
+    async function loadBsRecordsFromDB() {
+      const items = await dbGetAll('bs_records');
+      bsRecords = items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      renderBsRecordsList();
+    }
+
+    function renderBsRecordsList() {
+      const listEl = document.getElementById('bsRecordsList');
+      const totalCountEl = document.getElementById('totalItemsCount');
+      const totalLossEl = document.getElementById('totalLossSummary');
+      const syncQueueEl = document.getElementById('syncQueueInfo');
+
+      const totalLoss = bsRecords.reduce((acc, item) => acc + (Number(item.total_loss) || 0), 0);
+      const unsyncedCount = bsRecords.filter(r => !r.synced).length;
+
+      totalCountEl.textContent = `${bsRecords.length} Item`;
+      totalLossEl.textContent = formatRupiah(totalLoss);
+      syncQueueEl.textContent = unsyncedCount > 0
+        ? `${unsyncedCount} item tersimpan offline & siap disinkronkan ke Google Drive`
+        : `Semua data (${bsRecords.length} item) siap di backup`;
+
+      if (bsRecords.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-slate-400">
+            <i class="fas fa-box-open text-3xl mb-2"></i>
+            <p class="text-xs font-semibold text-slate-500">Belum ada data Broken Stock yang dicatat.</p>
+            <p class="text-[11px] mt-0.5">Scan barcode atau pilih produk di atas untuk mulai membuat Berita Acara.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = bsRecords.map((item, idx) => `
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 flex gap-3 items-start">
+          <!-- Thumbnail Foto Bukti Watermark -->
+          <div class="w-16 h-16 rounded-xl bg-slate-200 overflow-hidden shrink-0 border border-slate-300 flex items-center justify-center relative">
+            ${item.photo_data_url
+              ? `<img src="${item.photo_data_url}" alt="Bukti" onclick='viewRecordPhoto("${item.id}")' class="w-full h-full object-cover cursor-pointer" />`
+              : `<i class="fas fa-image-slash text-slate-400 text-lg"></i>`
+            }
+            <span class="absolute top-1 left-1 bg-slate-900/80 text-white text-[9px] font-mono font-bold px-1.5 rounded">
+              #${bsRecords.length - idx}
+            </span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug truncate">${escapeHtml(item.descp)}</h4>
+              <button type="button" onclick='deleteBsRecord("${item.id}")' class="text-slate-400 hover:text-rose-600 p-1 shrink-0" title="Hapus item">
+                <i class="fas fa-trash-can text-xs"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono font-bold">PLU ${item.plu}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${item.category_label}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono font-extrabold">${item.qty} ${item.unit}</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono font-bold">${formatRupiah(item.total_loss)}</span>
+            </div>
+
+            <div class="text-[11px] text-slate-600 mt-1.5 space-y-0.5">
+              <div><i class="fas fa-table-cells text-emerald-600 w-3.5"></i> Plano: <strong class="font-mono">${escapeHtml(item.planogram)}</strong> • Alasan: ${escapeHtml(item.reason)}</div>
+              <div class="truncate"><i class="fas fa-clock text-slate-400 w-3.5"></i> ${item.timestamp} • <i class="fas fa-location-dot text-rose-500"></i> ${escapeHtml(item.location_street)}</div>
+            </div>
+
+            ${item.photo_data_url ? `
+              <div class="mt-2 flex items-center gap-3">
+                <button type="button" onclick='viewRecordPhoto("${item.id}")' class="text-[11px] font-bold text-sky-700 hover:underline flex items-center gap-1">
+                  <i class="fas fa-eye"></i> Lihat Watermark
+                </button>
+                <button type="button" onclick='downloadRecordPhoto("${item.id}")' class="text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1">
+                  <i class="fas fa-download"></i> Download JPG
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewRecordPhoto(id) {
+      const rec = bsRecords.find(r => r.id === id);
+      if (!rec || !rec.photo_data_url) return;
+      openPhotoModalWithData(rec.photo_data_url, `BS_${rec.kd_store}_${rec.plu}_${rec.id}.jpg`);
+    }
+
+    function downloadRecordPhoto(id) {
+      const rec = bsRecords.find(r => r.id === id);
+      if (!rec || !rec.photo_data_url) return;
+      triggerDownloadDataUrl(rec.photo_data_url, `BS_${rec.kd_store}_${rec.plu}_${rec.id}.jpg`);
+      showToast('Foto JPG ber-watermark berhasil diunduh!', 'success');
+    }
+
+    async function deleteBsRecord(id) {
+      const ok = await showConfirmDialog('Hapus Item BS', 'Apakah Anda yakin ingin menghapus item Broken Stock ini dari daftar?');
+      if (!ok) return;
+      await dbDelete('bs_records', id);
+      bsRecords = bsRecords.filter(r => r.id !== id);
+      renderBsRecordsList();
+      showToast('Item berhasil dihapus.', 'info');
+    }
+
+    async function confirmClearAllRecords() {
+      if (bsRecords.length === 0) {
+        showToast('Daftar Berita Acara sudah kosong.', 'info');
+        return;
+      }
+      const ok = await showConfirmDialog('Reset Semua Daftar BS', 'Semua item Berita Acara Broken Stock di perangkat ini akan dihapus permanen. Lanjutkan?');
+      if (!ok) return;
+      await dbClear('bs_records');
+      bsRecords = [];
+      renderBsRecordsList();
+      showToast('Seluruh daftar Berita Acara telah di-reset.', 'info');
+    }
+
+    /*************************************************************************
+     * 12. EXPORT PDF, EXCEL (.XLSX), ZIP JPG, & SYNC GOOGLE DRIVE
+     *************************************************************************/
+    function exportToExcel() {
+      if (bsRecords.length === 0) {
+        showToast('Belum ada data BS untuk di-export ke Excel.', 'warning');
+        return;
+      }
+
+      const storeCode = currentUser ? currentUser.kd_store : 'AM024';
+      const rows = bsRecords.map((r, i) => ({
+        'No': i + 1,
+        'Kode Toko': r.kd_store,
+        'PLU': r.plu,
+        'Barcode': r.barcode,
+        'Nama Produk': r.descp,
+        'Departemen': r.dept,
+        'Planogram': r.planogram,
+        'Kelompok BS': r.category_label,
+        'Qty': r.qty,
+        'Satuan': r.unit,
+        'HPP (Avg Cost)': r.avg_cost,
+        'Total Nilai BS (Rp)': r.total_loss,
+        'Alasan BS': r.reason,
+        'Tanggal & Jam': r.timestamp,
+        'Lokasi / Nama Jalan': r.location_street,
+        'Koordinat GPS': r.gps_coords,
+        'Kode User Input': r.user_code
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Berita_Acara_BS');
+
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Berita_Acara_Broken_Stock_${storeCode}_${dateSlug}.xlsx`);
+      showToast('File Excel (.xlsx) berhasil diunduh!', 'success');
+    }
+
+    function exportToPDF() {
+      if (bsRecords.length === 0) {
+        showToast('Belum ada data BS untuk di-export ke PDF.', 'warning');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const storeCode = currentUser ? currentUser.kd_store : 'AM024';
+      const nowStr = getActiveTimestampString();
+      const docNumber = `BA-BS/${storeCode}/${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+
+      // Header Kop Dokumen
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('BERITA ACARA BROKEN STOCK (BS)', 14, 12);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(167, 243, 208);
+      doc.text(`No. Dokumen: ${docNumber}  |  Toko: ${storeCode} - Minimarket BJK`, 14, 18);
+      doc.text(`Waktu Cetak: ${nowStr}  |  Lokasi: ${gpsState.street.slice(0, 68)}`, 14, 23);
+
+      // Tabel Rincian Produk BS
+      const tableBody = bsRecords.map((r, i) => [
+        i + 1,
+        `${r.plu}\n${r.planogram}`,
+        r.descp,
+        `${r.qty} ${r.unit}`,
+        formatRupiah(r.total_loss),
+        `${r.reason}\n(${r.timestamp})`
+      ]);
+
+      const totalLoss = bsRecords.reduce((sum, r) => sum + (Number(r.total_loss) || 0), 0);
+
+      doc.autoTable({
+        startY: 33,
+        head: [['No', 'PLU / Plano', 'Nama Produk', 'Qty', 'Nilai HPP', 'Keterangan & Waktu']],
+        body: tableBody,
+        foot: [['', '', 'TOTAL NILAI BROKEN STOCK', `${bsRecords.length} Item`, formatRupiah(totalLoss), '']],
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: 'bold' },
+        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 54 },
+          3: { cellWidth: 20 },
+          4: { cellWidth: 26 },
+          5: { cellWidth: 44 }
+        }
+      });
+
+      // Kolom Tanda Tangan Pengesahan
+      let finalY = doc.lastAutoTable.finalY + 12;
+      if (finalY > 245) {
+        doc.addPage();
+        finalY = 20;
+      }
+
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(9);
+      doc.text('Dibuat Oleh (Petugas Toko),', 22, finalY);
+      doc.text('Diperiksa & Disetujui (Kepala Toko/Supv),', 120, finalY);
+
+      doc.line(20, finalY + 22, 75, finalY + 22);
+      doc.line(120, finalY + 22, 180, finalY + 22);
+      doc.setFontSize(8);
+      doc.text(`ID User: ${currentUser ? currentUser.user_code : '-'}`, 22, finalY + 27);
+      doc.text('NIK / Nama Pejabat Toko', 120, finalY + 27);
+
+      // Lampiran Foto Bukti Ber-Watermark (jika ada)
+      const photosRecords = bsRecords.filter(r => r.photo_data_url);
+      if (photosRecords.length > 0) {
+        doc.addPage();
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('LAMPIRAN BUKTI FOTO BROKEN STOCK (WATERMARK VERIFIED)', 14, 16);
+
+        let yPos = 24;
+        photosRecords.forEach((rec, idx) => {
+          if (yPos > 210) {
+            doc.addPage();
+            yPos = 20;
+          }
+          try {
+            doc.addImage(rec.photo_data_url, 'JPEG', 14, yPos, 85, 62);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.text(`${idx + 1}. ${rec.descp}`, 104, yPos + 6);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(`PLU: ${rec.plu} | Plano: ${rec.planogram}`, 104, yPos + 13);
+            doc.text(`Qty BS: ${rec.qty} ${rec.unit} (${formatRupiah(rec.total_loss)})`, 104, yPos + 20);
+            doc.text(`Waktu: ${rec.timestamp}`, 104, yPos + 27);
+            doc.text(`Lokasi: ${rec.location_street.slice(0, 48)}`, 104, yPos + 34);
+            yPos += 70;
+          } catch (e) {}
+        });
+      }
+
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      doc.save(`Berita_Acara_BS_${storeCode}_${dateSlug}.pdf`);
+      showToast('Dokumen PDF Berita Acara lengkap dengan foto berhasil diunduh!', 'success');
+    }
+
+    async function exportAllPhotosZip() {
+      const photos = bsRecords.filter(r => r.photo_data_url);
+      if (photos.length === 0) {
+        showToast('Tidak ada foto bukti yang tersimpan untuk diunduh.', 'warning');
+        return;
+      }
+
+      const zip = new JSZip();
+      photos.forEach((rec, i) => {
+        const base64Data = rec.photo_data_url.split(',')[1];
+        const fname = `${i + 1}_BS_${rec.kd_store}_${rec.plu}_${rec.id}.jpg`;
+        zip.file(fname, base64Data, { base64: true });
+      });
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const storeCode = currentUser ? currentUser.kd_store : 'AM024';
+      triggerDownloadDataUrl(url, `Foto_Watermark_BS_${storeCode}.zip`);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`${photos.length} foto ber-watermark berhasil dikemas ke ZIP!`, 'success');
+    }
+
+    // Sinkronisasi ke Google Drive (Otomatis via Apps Script Webhook + Fallback Direct Upload Folder)
+    async function autoSyncPendingRecords() {
+      const webhookUrl = await dbGetSetting('gas_webhook_url');
+      if (!webhookUrl) return;
+
+      const unsynced = bsRecords.filter(r => !r.synced);
+      if (unsynced.length === 0) return;
+
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_folder_id: '1e-3YuiHN27-y2qsHrJ2YQwuH-FRvjdiP',
+            store: currentUser ? currentUser.kd_store : 'AM024',
+            records: unsynced
+          })
+        });
+
+        for (const item of unsynced) {
+          item.synced = true;
+          await dbPut('bs_records', item);
+        }
+        renderBsRecordsList();
+        showToast(`${unsynced.length} data BS otomatis tersinkron ke Google Drive!`, 'success');
+      } catch (e) {
+        console.warn('Webhook sync ditunda (menunggu jaringan):', e);
+      }
+    }
+
+    async function syncToGoogleDrivePackage() {
+      if (!navigator.onLine) {
+        showToast('Jaringan Offline! Data tetap aman di IndexedDB dan akan siap saat online.', 'warning');
+        return;
+      }
+
+      const webhookUrl = await dbGetSetting('gas_webhook_url');
+      if (webhookUrl && bsRecords.length > 0) {
+        await autoSyncPendingRecords();
+      }
+
+      if (bsRecords.length > 0) {
+        exportToExcel();
+        exportToPDF();
+      }
+
+      showToast('Membuka folder Google Drive tujuan untuk penyimpanan arsip...', 'info');
+      window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
+    }
+
+    function openSyncModal() {
+      updateMasterUIStats();
+      dbGetSetting('gas_webhook_url').then(url => {
+        if (url) document.getElementById('gasWebhookInput').value = url;
+      });
+      const modal = document.getElementById('syncSettingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('syncSettingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveGasWebhook() {
+      const url = document.getElementById('gasWebhookInput').value.trim();
+      await dbPut('app_settings', { key: 'gas_webhook_url', value: url });
+      showToast('URL Webhook Google Drive berhasil disimpan!', 'success');
+      if (navigator.onLine && url) autoSyncPendingRecords();
+    }
+
+    function handleManualMasterUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet);
+
+          if (json.length > 0) {
+            const imported = json.map(row => {
+              const plu = String(row.plu || row.PLU || '').trim();
+              const descp = String(row.descp || row.DESCP || row['Nama Produk'] || '').trim();
+              return {
+                plu,
+                descp,
+                s_descp: String(row.s_descp || descp).trim(),
+                barcode: String(row.barcode || row.BARCODE || plu).trim(),
+                dept: String(row.dept || row.DEPT || 'FOOD').toUpperCase(),
+                avg_cost: Number(row.avg_cost || row.AVG_COST || 0) || 0,
+                retur_h: String(row.retur_h || '-'),
+                isi2: Number(row.isi2 || 1) || 1,
+                planogram: String(row.planogram || masterPlanoMap.get(plu) || 'BELUM TERPETAKAN'),
+                default_cat: 'FOOD_PACK'
+              };
+            }).filter(p => p.plu && p.descp);
+
+            if (imported.length > 0) {
+              masterProducts = imported;
+              await dbBulkPut('master_products', masterProducts);
+              updateMasterUIStats();
+              showToast(`${imported.length} SKU Master Data berhasil diimpor ke IndexedDB!`, 'success');
+            }
+          }
+        } catch (err) {
+          showToast('Format file tidak valid. Gunakan CSV atau XLSX.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /*************************************************************************
+     * 13. DETEKSI ONLINE / OFFLINE REAL-TIME & UTILITAS UI
+     *************************************************************************/
+    function updateNetworkBadge() {
+      const badge = document.getElementById('networkStatusBadge');
+      if (navigator.onLine) {
+        badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline (IndexedDB)`;
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkBadge();
+      showToast('Koneksi Internet kembali tersambung! Menyinkronkan data...', 'success');
+      syncAllGoogleSheets(false);
+      autoSyncPendingRecords();
+    });
+
+    window.addEventListener('offline', () => {
+      updateNetworkBadge();
+      showToast('Mode Offline Aktif. Semua input tersimpan aman di IndexedDB.', 'warning');
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-slate-900 border-emerald-500 text-emerald-300',
+        error: 'bg-slate-900 border-rose-500 text-rose-300',
+        warning: 'bg-slate-900 border-amber-500 text-amber-300',
+        info: 'bg-slate-900 border-sky-500 text-sky-300'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-xmark text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border-l-4 shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fas ${icons[type] || icons.info} text-base shrink-0"></i>
+        <span class="text-white leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function showConfirmDialog(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          resolve(result);
+        };
+
+        document.getElementById('confirmOkBtn').onclick = () => cleanup(true);
+        document.getElementById('confirmCancelBtn').onclick = () => cleanup(false);
+      });
+    }
+
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      return 'Rp ' + val.toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Tutup dropdown autocomplete jika klik di luar
+    document.addEventListener('click', (e) => {
+      const searchInput = document.getElementById('productSearchInput');
+      const dropdown = document.getElementById('searchResultsDropdown');
+      if (searchInput && dropdown && !searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    /*************************************************************************
+     * 14. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', async () => {
+      startLiveClock();
+      updateNetworkBadge();
+
+      await initIndexedDB();
+
+      // Muat logo custom tersimpan jika ada
+      const savedLogo = await dbGetSetting('custom_logo');
+      if (savedLogo) applyCustomLogo(savedLogo);
+
+      // Muat master data, plano, user & daftar BS dari IndexedDB
+      await loadMasterDataFromDB();
+      await loadBsRecordsFromDB();
+
+      // Cek sesi login aktif
+      const activeSession = await dbGetSetting('active_session');
+      if (activeSession && activeSession.user_code) {
+        currentUser = activeSession;
+        applySessionUI();
+      }
+
+      // Coba sinkronisasi live dari Google Sheets di latar belakang
+      syncAllGoogleSheets(false);
+    });
+  </script>
 </body>
 </html>
